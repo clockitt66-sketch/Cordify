@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Edit Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; display: flex; justify-content: center; }
+        .portal-container { background: var(--white); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 100%; max-width: 600px; border-top: 5px solid var(--yellow); }
+        h1 { font-family: 'Syne', sans-serif; margin-bottom: 20px; }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; outline: none; }
+        input:focus, select:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.2); }
+        .submit-btn { width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: 800; cursor: pointer; background: var(--yellow); text-transform: uppercase; margin-top: 10px; }
+        .current-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin-bottom: 10px; border: 2px solid var(--yellow); }
+    </style>
+</head>
+<body>
+    <div class="portal-container">
+        <h1>Edit Profile</h1>
+        <form id="edit-profile-form">
+            <div class="form-group">
+                <label>Current Profile Picture</label>
+                <img id="current-img" class="current-img" src="" alt="Profile">
+                <input type="file" id="new-img" accept="image/*">
+                <small>Select a file to update your image.</small>
+            </div>
+            <div class="form-group"><label>Brand/Name</label><input type="text" id="name" required></div>
+            <div class="form-group"><label>Service</label><input type="text" id="service" required></div>
+            <div class="form-group"><label>State</label><input type="text" id="state" required></div>
+            <button type="submit" class="submit-btn" id="save-btn">Save Changes</button>
+        </form>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
+        const CLOUDINARY_URL = "https://api.cloudinary.com/v1_1/doqxhpp18/image/upload"; 
+        const CLOUDINARY_PRESET = "cordify_vendors";
+
+        let vendorDocId = null;
+
+        // 1. Auth check and load data
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                // Find vendor document matching user email
+                // Note: For production, store the 'vendorDocId' in the user's Auth 'displayName' or metadata
+                vendorDocId = user.uid; 
+                const docSnap = await getDoc(doc(db, "registrations", vendorDocId));
+                if(docSnap.exists()){
+                    const data = docSnap.data();
+                    document.getElementById('name').value = data.name;
+                    document.getElementById('service').value = data.service;
+                    document.getElementById('state').value = data.state;
+                    document.getElementById('current-img').src = data.profileImageUrl || 'logo.png';
+                }
+            } else { window.location.href = 'cordify_auth.html'; }
+        });
+
+        // 2. Save Updates
+        document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('save-btn'); btn.disabled = true; btn.textContent = "Updating...";
+            
+            let imageUrl = document.getElementById('current-img').src;
+            const newImg = document.getElementById('new-img').files[0];
+            
+            if(newImg) {
+                const formData = new FormData(); formData.append("file", newImg); formData.append("upload_preset", CLOUDINARY_PRESET);
+                const res = await fetch(CLOUDINARY_URL, { method: "POST", body: formData });
+                const cloud = await res.json();
+                imageUrl = cloud.secure_url;
+            }
+
+            await updateDoc(doc(db, "registrations", vendorDocId), {
+                name: document.getElementById('name').value,
+                service: document.getElementById('service').value,
+                state: document.getElementById('state').value,
+                profileImageUrl: imageUrl
+            });
+            alert("Profile Updated!"); btn.disabled = false; btn.textContent = "Save Changes";
+        });
+    </script>
+</body>
+</html>

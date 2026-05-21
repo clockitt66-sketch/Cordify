@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Secure Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; display: flex; justify-content: center; align-items: start; min-height: 100vh; color: var(--black); }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .login-container { background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); width: 100%; max-width: 400px; border: 1px solid var(--border); text-align: center; margin-top: 10vh; }
+        .login-container h1 { font-size: 2rem; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .login-container p { color: var(--text-muted); margin-bottom: 30px; font-size: 0.95rem; }
+        .login-input { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; margin-bottom: 16px; outline: none; transition: all 0.2s; background: #fafafa; }
+        .login-input:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .error-msg { color: #DC2626; background: #FEF2F2; border: 1px solid #FCA5A5; padding: 12px; border-radius: 8px; font-size: 0.85rem; margin-bottom: 15px; display: none; }
+        .main-admin-dashboard { background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); width: 100%; max-width: 1100px; border: 1px solid var(--border); display: none; }
+        .admin-header { display: flex; flex-direction: column; gap: 20px; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 30px; }
+        @media (min-width: 600px) { .admin-header { flex-direction: row; justify-content: space-between; align-items: center; } }
+        .admin-header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .admin-header p { color: var(--text-muted); font-size: 1rem; }
+        .admin-action-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+        button { padding: 12px 24px; border-radius: 50px; border: none; font-weight: 700; font-size: 0.95rem; cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+        .btn-yellow { background: var(--yellow); color: var(--black); } .btn-yellow:hover { background: #fca710; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(251, 192, 45, 0.3); }
+        .btn-outline { background: var(--white); color: var(--black); border: 1px solid var(--border); } .btn-outline:hover { background: #fafafa; border-color: #ccc; }
+        .btn-logout { background: #FEF2F2; color: #DC2626; border: 1px solid #FCA5A5; } .btn-logout:hover { background: #FEE2E2; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 30px; border-bottom: 1px solid var(--border); overflow-x: auto; padding-bottom: 2px; }
+        .tab-btn { background: transparent; color: var(--text-muted); padding: 14px 20px; font-weight: 600; border-radius: 12px 12px 0 0; border: none; cursor: pointer; white-space: nowrap; transition: 0.2s; border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--black); border-bottom-color: var(--yellow); } .tab-btn:hover:not(.active) { background: #fafafa; }
+        .tab-content { display: none; } .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        .summary-cards { display: grid; grid-template-columns: 1fr; gap: 24px; margin-bottom: 30px; }
+        @media (min-width: 600px) { .summary-cards { grid-template-columns: repeat(3, 1fr); } }
+        .summary-cards.reg-cards { grid-template-columns: 1fr; max-width: 350px; }
+        .card { background: #fafafa; padding: 28px; border-radius: 16px; border: 1px solid var(--border); transition: 0.3s; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.03); border-color: var(--yellow); }
+        .card h3 { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+        .card p { font-size: 2rem; font-weight: 800; font-family: 'Syne', sans-serif; letter-spacing: -0.5px; } .highlight-num { color: var(--yellow) !important; }
+        .table-responsive { width: 100%; overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
+        table { width: 100%; min-width: 700px; border-collapse: collapse; background: white; text-align: left; }
+        th, td { padding: 18px 24px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        th { background-color: #fafafa; font-weight: 700; color: var(--text-muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        thead { border-top: 3px solid var(--yellow); } tbody td { color: var(--black); font-weight: 500; }
+        tbody tr:nth-child(even) { background-color: #fcfcfc; } tbody tr:hover td { background-color: #fffef5; }
+        .badge { background: #fafafa; border: 1px solid var(--border); padding: 4px 10px; border-radius: 8px; font-size: 0.85em; font-weight: 600; }
+        .badge.yellow { background: var(--yellow-light); border-color: var(--yellow); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @media print {
+            body { background: white; padding: 0; } .no-print { display: none !important; }
+            .main-admin-dashboard { display: block !important; box-shadow: none; max-width: 100%; padding: 0; border: none; }
+            .login-container, .tabs { display: none !important; } .tab-content { display: none; } .tab-content.active { display: block; }
+            .card { border: 1px solid #000; padding: 15px; box-shadow: none; } table { border: 1px solid #000; min-width: 100%; } th, td { border: 1px solid #000; padding: 10px; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container" id="login-screen">
+        <h1>Cordify Admin</h1><p>Master Dashboard Access</p><div class="error-msg" id="login-error"></div>
+        <form id="login-form"><input type="email" id="email" class="login-input" placeholder="Admin Email" required><input type="password" id="password" class="login-input" placeholder="Password" required><button type="submit" class="btn-yellow" id="login-submit-btn" style="width: 100%; padding: 16px;">Login to Dashboard</button></form>
+    </div>
+
+    <div class="main-admin-dashboard" id="dashboard-screen">
+        <div class="admin-header">
+            <div><h1>Master Dashboard</h1><p>Manage Staff Networks, Escrows & Rental Listings</p></div>
+            <div class="no-print admin-action-btns"><button class="btn-yellow" onclick="window.print()">Print View</button><button class="btn-outline" id="refresh-btn">Refresh Data</button><button class="btn-logout" id="logout-btn">Log Out</button></div>
+        </div>
+
+        <div class="tabs no-print">
+            <button class="tab-btn active" data-target="payouts-view">ICC Event Payouts</button>
+            <button class="tab-btn" data-target="registrations-view">Network Registrations</button>
+            <button class="tab-btn" data-target="clients-view">Client Requests</button>
+            <button class="tab-btn" data-target="escrow-view">Escrow Management</button>
+            <button class="tab-btn" data-target="rentals-view">Rental Listings</button>
+            <button class="tab-btn" data-target="events-view">Featured Events</button>
+        </div>
+
+        <div id="payouts-view" class="tab-content active">
+            <div class="summary-cards">
+                <div class="card"><h3>Total Staff Paid</h3><p id="summary-count">0</p></div>
+                <div class="card"><h3>Total Net Payouts</h3><p id="summary-net" class="highlight-num">₦0</p></div>
+                <div class="card"><h3>Cordify Revenue</h3><p id="summary-fee" class="highlight-num">₦0</p></div>
+            </div>
+            <div class="table-responsive"><table><thead><tr><th>Name</th><th>Session</th><th>Net Payout</th><th>Bank Details</th></tr></thead><tbody id="payout-body"></tbody></table></div>
+        </div>
+        <div id="registrations-view" class="tab-content">
+            <div class="summary-cards reg-cards"><div class="card"><h3>Total Network Vendors</h3><p id="reg-count">0</p></div></div>
+            <div class="table-responsive"><table><thead><tr><th>Vendor Details</th><th>Service & Exclusions</th><th>Location & Travel</th></tr></thead><tbody id="reg-body"></tbody></table></div>
+        </div>
+        <div id="clients-view" class="tab-content">
+            <div class="summary-cards reg-cards"><div class="card"><h3>Total Client Leads</h3><p id="client-count">0</p></div></div>
+            <div class="table-responsive"><table><thead><tr><th>Client Info</th><th>Event Details & Budget</th><th>Requested Services</th></tr></thead><tbody id="client-body"></tbody></table></div>
+        </div>
+        <div id="escrow-view" class="tab-content">
+            <div class="summary-cards reg-cards" style="max-width: 100%;"><div class="card"><h3>Active Escrow Contracts</h3><p id="escrow-count">0</p></div></div>
+            <div class="table-responsive"><table><thead><tr><th>Client & SP</th><th>Total Amount</th><th>SP Bank Details</th><th>Milestone Status & Actions</th></tr></thead><tbody id="escrow-body"></tbody></table></div>
+        </div>
+        <div id="rentals-view" class="tab-content">
+            <div class="summary-cards reg-cards"><div class="card"><h3>Total Listed Gear</h3><p id="rental-count">0</p></div></div>
+            <div class="table-responsive"><table><thead><tr><th>Vendor Name</th><th>Item Details & Category</th><th>Price / Day</th><th>Location & Stock</th></tr></thead><tbody id="rental-body"></tbody></table></div>
+        </div>
+        <div id="events-view" class="tab-content">
+            <div class="summary-cards reg-cards"><div class="card"><h3>Total Events</h3><p id="event-count">0</p></div></div>
+            <div class="table-responsive"><table><thead><tr><th>Event Details</th><th>Host & Budget</th><th>Featured Status</th><th>Actions</th></tr></thead><tbody id="events-body"></tbody></table></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy, doc, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active'); document.getElementById(btn.dataset.target).classList.add('active');
+            });
+        });
+        const ADMIN_EMAIL = "israelaloysius55@gmail.com";
+        const loginScreen = document.getElementById('login-screen'), dashboardScreen = document.getElementById('dashboard-screen'), loginError = document.getElementById('login-error');
+        onAuthStateChanged(auth, (user) => {
+            if (user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()) { loginScreen.style.display = 'none'; dashboardScreen.style.display = 'block'; loadAllData(); } 
+            else if (user) { signOut(auth); loginError.textContent = "Access Denied: Master Admin privileges required."; loginError.style.display = 'block'; loginScreen.style.display = 'block'; dashboardScreen.style.display = 'none'; } 
+            else { loginScreen.style.display = 'block'; dashboardScreen.style.display = 'none'; }
+        });
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const btn = document.getElementById('login-submit-btn'); btn.textContent = "Verifying..."; btn.disabled = true; loginError.style.display = 'none';
+            try { await signInWithEmailAndPassword(auth, document.getElementById('email').value.trim(), document.getElementById('password').value.trim()); } 
+            catch (error) { loginError.textContent = "Invalid email or password."; loginError.style.display = 'block'; } finally { btn.textContent = "Login to Dashboard"; btn.disabled = false; }
+        });
+        document.getElementById('logout-btn').addEventListener('click', () => signOut(auth));
+        document.getElementById('refresh-btn').addEventListener('click', loadAllData);
+
+        async function loadAllData() {
+            const refreshBtn = document.getElementById('refresh-btn'); refreshBtn.textContent = "Loading..."; refreshBtn.disabled = true;
+            await Promise.all([loadPayouts(), loadRegistrations(), loadClientRequests(), loadEscrows(), loadRentals(), loadEvents()]);
+            refreshBtn.textContent = "Refresh Data"; refreshBtn.disabled = false;
+        }
+
+        async function loadPayouts() {
+            const tbody = document.getElementById('payout-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "payouts"), orderBy("timestamp", "desc"))); let tGross = 0, tFee = 0, tNet = 0, count = 0;
+                snapshot.forEach((d) => { const s = d.data(); count++; tGross += s.gross; tFee += s.fee; tNet += s.net; tbody.innerHTML += `<tr><td>${s.name}</td><td><span class="badge yellow">${s.session}</span></td><td style="font-weight:800;">₦${s.net.toLocaleString()}</td><td><div style="font-weight: 600;">${s.bankName}</div><div style="font-size: 0.85em; color: var(--text-muted);">${s.accNo} &middot; ${s.accName}</div></td></tr>`; });
+                document.getElementById('summary-count').textContent = count; document.getElementById('summary-net').textContent = '₦' + tNet.toLocaleString(); document.getElementById('summary-fee').textContent = '₦' + tFee.toLocaleString();
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Error loading payouts.</td></tr>'; }
+        }
+        async function loadRegistrations() {
+            const tbody = document.getElementById('reg-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "registrations"), orderBy("timestamp", "desc"))); let count = 0;
+                snapshot.forEach((d) => { const r = d.data(); count++; tbody.innerHTML += `<tr><td style="font-weight:600;">${r.name}<br><span style="font-weight:normal; font-size:0.85em; color:var(--text-muted);">${r.phone} &middot; ${r.email || 'N/A'}</span></td><td><span class="badge">${r.service}</span><div style="font-size:0.85em; color:#DC2626; margin-top:6px;">${r.exclusions !== 'None' ? 'Restricts: ' + r.exclusions : ''}</div></td><td>${r.state}<br><span style="font-size:0.85em; color:var(--text-muted);">Travel: ${r.travel || 'N/A'}</span></td></tr>`; });
+                document.getElementById('reg-count').textContent = count;
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Error loading network directory.</td></tr>'; }
+        }
+        async function loadClientRequests() {
+            const tbody = document.getElementById('client-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "client_requests"), orderBy("timestamp", "desc"))); let count = 0;
+                snapshot.forEach((d) => { const c = d.data(); count++; const srv = c.requestedServices?.length > 0 ? c.requestedServices.join(', ') : 'None specified'; tbody.innerHTML += `<tr><td style="font-weight: 600;">${c.name}<br><span style="font-weight: normal; font-size: 0.85em; color: var(--text-muted);">${c.email}</span></td><td><span class="badge yellow">${c.eventType}</span><div style="margin-top: 8px; font-size: 0.85em;"><strong>Budget:</strong> ${c.budget}</div><div style="font-size: 0.85em; color: var(--text-muted);">${c.city}, ${c.state}</div></td><td style="font-size: 0.85em; line-height: 1.5;">${srv}</td></tr>`; });
+                document.getElementById('client-count').textContent = count;
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="3" style="color:red; text-align:center;">Error loading client requests.</td></tr>'; }
+        }
+        window.updateEscrowStatus = async function(id, newStatus) { try { await updateDoc(doc(db, "escrows", id), { status: newStatus }); loadEscrows(); } catch(e) { alert("Status update failed."); } };
+        async function loadEscrows() {
+            const tbody = document.getElementById('escrow-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "escrows"), orderBy("timestamp", "desc"))); let count = 0;
+                snapshot.forEach((d) => { const e = d.data(); count++; let sH = ''; if (e.status === 'pending_sp') sH = '<span style="color:#888;">Pending SP Acceptance</span>'; else if (e.status === 'awaiting_funds') sH = `<button onclick="updateEscrowStatus('${d.id}', 'funded')" class="btn-yellow" style="padding:6px 12px; font-size:0.75rem;">Mark Funded</button>`; else if (e.status === 'funded') sH = `<button onclick="updateEscrowStatus('${d.id}', 'mobilised')" class="btn-yellow" style="padding:6px 12px; font-size:0.75rem;">Disburse 50%</button>`; else if (e.status === 'mobilised') sH = `<button onclick="updateEscrowStatus('${d.id}', 'arrived')" class="btn-yellow" style="padding:6px 12px; font-size:0.75rem;">Disburse 30%</button>`; else if (e.status === 'arrived') sH = `<button onclick="updateEscrowStatus('${d.id}', 'completed')" class="btn-yellow" style="padding:6px 12px; font-size:0.75rem;">Disburse 20%</button>`; else if (e.status === 'completed') sH = '<span style="color:#16A34A; font-weight:bold;">100% Settled</span>'; tbody.innerHTML += `<tr><td><strong>Client:</strong> ${e.clientName}<br><strong>SP:</strong> ${e.spName}</td><td style="font-weight:bold;">₦${e.amount.toLocaleString()}</td><td style="font-size:0.85em; color:var(--text-muted);">${e.bankName || 'N/A'}<br>${e.accNo || ''}<br>${e.accName || ''}</td><td>${sH}</td></tr>`; });
+                document.getElementById('escrow-count').textContent = count;
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Error loading escrows.</td></tr>'; }
+        }
+        async function loadRentals() {
+            const tbody = document.getElementById('rental-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "rental_listings"), orderBy("timestamp", "desc"))); let count = 0;
+                snapshot.forEach((d) => { const r = d.data(); count++; tbody.innerHTML += `<tr><td style="font-weight:600;">${r.vendorName}</td><td><div style="font-weight:600; color:var(--black);">${r.itemName}</div><span class="badge" style="margin-top:4px; display:inline-block;">${r.category}</span></td><td style="font-weight:700;">₦${r.pricePerDay.toLocaleString()} <span style="font-weight:normal; font-size:0.85em; color:var(--text-muted);">/day</span></td><td><div>📍 ${r.state}</div><div style="font-size:0.85em; color:var(--text-muted); margin-top:4px;">Stock Count: ${r.quantity}</div></td></tr>`; });
+                document.getElementById('rental-count').textContent = count;
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Error loading marketplace rentals.</td></tr>'; }
+        }
+        window.toggleFeatured = async function(eventId, currentStatus) {
+            try {
+                await updateDoc(doc(db, "events", eventId), { featured: !currentStatus });
+                loadEvents();
+            } catch (e) { alert("Error updating featured status: " + e.message); }
+        };
+        async function loadEvents() {
+            const tbody = document.getElementById('events-body'); tbody.innerHTML = '';
+            try {
+                const snapshot = await getDocs(query(collection(db, "events"), orderBy("eventDate", "desc"))); let count = 0;
+                snapshot.forEach((d) => { 
+                    const e = d.data(); 
+                    count++; 
+                    const isFeatured = e.featured ? true : false;
+                    const badgeClass = isFeatured ? 'badge yellow' : 'badge';
+                    const badgeText = isFeatured ? '⭐ Featured' : 'Not Featured';
+                    const btnText = isFeatured ? 'Remove from Homepage' : 'Add to Homepage';
+                    const eventDate = e.eventDate ? new Date(e.eventDate).toLocaleDateString() : 'TBD';
+                    tbody.innerHTML += `<tr><td style="font-weight:600;">${e.eventName}<br><span style="font-weight:normal; font-size:0.85em; color:var(--text-muted);">📅 ${eventDate}</span></td><td><strong>${e.hostName}</strong><br><span style="font-size:0.85em; color:var(--text-muted);">Budget: ₦${(e.budget || 0).toLocaleString()}</span></td><td><span class="${badgeClass}">${badgeText}</span></td><td><button onclick="toggleFeatured('${d.id}', ${isFeatured})" class="btn-yellow" style="padding:8px 14px; font-size:0.75rem; font-weight:600;">${btnText}</button></td></tr>`; 
+                });
+                document.getElementById('event-count').textContent = count;
+            } catch (e) { tbody.innerHTML = '<tr><td colspan="4" style="color:red; text-align:center;">Error loading events.</td></tr>'; }
+        }
+    </script>
+</body>
+</html>

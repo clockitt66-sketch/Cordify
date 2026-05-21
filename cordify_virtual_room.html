@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Event Virtual Room</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { display: grid; grid-template-columns: 300px 1fr; height: 100vh; }
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+        .sidebar { background: var(--white); border-right: 1px solid var(--border); padding: 20px; overflow-y: auto; display: flex; flex-direction: column; }
+        .main { display: flex; flex-direction: column; background: var(--white); }
+        .sidebar-header { margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 15px; }
+        .sidebar-header h3 { font-size: 1.1rem; margin-bottom: 4px; }
+        .sidebar-header p { color: var(--text-muted); font-size: 0.85rem; }
+        .vendor-list { flex: 1; overflow-y: auto; }
+        .vendor-item { padding: 12px; margin-bottom: 8px; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: 1px solid transparent; }
+        .vendor-item:hover { background: var(--yellow-light); border-color: var(--yellow); }
+        .vendor-item.active { background: var(--yellow-light); border-color: var(--yellow); font-weight: 600; }
+        .vendor-name { font-weight: 600; font-size: 0.9rem; }
+        .vendor-service { color: var(--text-muted); font-size: 0.8rem; }
+        .chat-area { display: none; flex-direction: column; }
+        .chat-area.active { display: flex; }
+        .chat-header { padding: 20px; border-bottom: 1px solid var(--border); background: #fafafa; }
+        .chat-header h2 { font-size: 1.3rem; margin-bottom: 4px; }
+        .chat-header p { color: var(--text-muted); font-size: 0.9rem; }
+        .messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .message { display: flex; gap: 12px; margin-bottom: 8px; }
+        .message.own { justify-content: flex-end; }
+        .message-bubble { max-width: 70%; padding: 12px 16px; border-radius: 12px; word-wrap: break-word; }
+        .message.own .message-bubble { background: var(--yellow-light); color: var(--black); border: 1px solid var(--yellow); }
+        .message.other .message-bubble { background: #fafafa; border: 1px solid var(--border); }
+        .message-time { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+        .input-area { padding: 20px; border-top: 1px solid var(--border); background: #fafafa; }
+        .input-group { display: flex; gap: 10px; }
+        .input-group input { flex: 1; padding: 12px 16px; border: 1px solid var(--border); border-radius: 50px; outline: none; transition: all 0.2s; }
+        .input-group input:focus { border-color: var(--yellow); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .input-group button { padding: 12px 24px; background: var(--yellow); border: none; border-radius: 50px; cursor: pointer; font-weight: 700; transition: all 0.2s; }
+        .input-group button:hover { background: #fca710; }
+        .action-buttons { display: flex; gap: 10px; margin-top: 12px; }
+        .btn-escrow { flex: 1; padding: 14px; background: #10B981; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .btn-escrow:hover { background: #059669; }
+        .empty-state { display: flex; align-items: center; justify-content: center; height: 100%; text-align: center; color: var(--text-muted); }
+        .no-chat { padding: 20px; text-align: center; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <h3 id="event-name">Loading...</h3>
+                <p>Selected Vendors</p>
+            </div>
+            <div class="vendor-list" id="vendor-list"></div>
+        </div>
+
+        <div class="main">
+            <div class="empty-state" id="empty-state">
+                <div class="no-chat">
+                    <p>Select a vendor to start messaging</p>
+                </div>
+            </div>
+
+            <div class="chat-area" id="chat-area">
+                <div class="chat-header">
+                    <h2 id="chat-vendor-name">Vendor</h2>
+                    <p id="chat-vendor-service">Service</p>
+                </div>
+
+                <div class="messages" id="messages-container"></div>
+
+                <div class="input-area">
+                    <div class="input-group">
+                        <input type="text" id="message-input" placeholder="Type your message...">
+                        <button onclick="sendMessage()">Send</button>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-escrow" onclick="initiateEscrow()">💰 Initiate Payment</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, onSnapshot, addDoc, serverTimestamp, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const eventId = params.get('eventId');
+        const vendorIds = params.get('vendors') ? params.get('vendors').split(',') : [];
+
+        let eventData = {};
+        let vendors = {};
+        let currentVendorId = null;
+        let currentVendor = null;
+        let roomId = null;
+
+        async function loadEventData() {
+            try {
+                const eventRef = await getDoc(doc(db, "events", eventId));
+                if (!eventRef.exists()) {
+                    alert("Event not found");
+                    window.history.back();
+                    return;
+                }
+
+                eventData = { id: eventId, ...eventRef.data() };
+                document.getElementById('event-name').textContent = eventData.eventName;
+
+                // Load vendor details
+                for (const vendorId of vendorIds) {
+                    const vendorRef = await getDoc(doc(db, "registrations", vendorId));
+                    if (vendorRef.exists()) {
+                        vendors[vendorId] = { id: vendorId, ...vendorRef.data() };
+                    }
+                }
+
+                // Display vendors in sidebar
+                displayVendors();
+
+                // Create or get virtual room
+                await createVirtualRoom();
+
+            } catch (err) {
+                console.error("Error:", err);
+                alert("Error loading data");
+            }
+        }
+
+        function displayVendors() {
+            const vendorList = document.getElementById('vendor-list');
+            vendorList.innerHTML = '';
+
+            Object.entries(vendors).forEach(([id, vendor]) => {
+                const item = document.createElement('div');
+                item.className = 'vendor-item';
+                item.innerHTML = `
+                    <div class="vendor-name">${vendor.name}</div>
+                    <div class="vendor-service">${vendor.service}</div>
+                `;
+                item.addEventListener('click', () => selectVendor(id, vendor));
+                vendorList.appendChild(item);
+            });
+        }
+
+        function selectVendor(vendorId, vendor) {
+            currentVendorId = vendorId;
+            currentVendor = vendor;
+
+            // Update active state
+            document.querySelectorAll('.vendor-item').forEach(item => item.classList.remove('active'));
+            event.target.closest('.vendor-item').classList.add('active');
+
+            // Show chat area
+            document.getElementById('empty-state').style.display = 'none';
+            document.getElementById('chat-area').classList.add('active');
+
+            // Update chat header
+            document.getElementById('chat-vendor-name').textContent = vendor.name;
+            document.getElementById('chat-vendor-service').textContent = vendor.service;
+
+            // Load messages
+            loadMessages();
+        }
+
+        async function createVirtualRoom() {
+            try {
+                const roomQuery = query(
+                    collection(db, "virtual_rooms"),
+                    where("eventId", "==", eventId),
+                    where("userId", "==", auth.currentUser.uid)
+                );
+                const existing = await getDocs(roomQuery);
+
+                if (existing.docs.length > 0) {
+                    roomId = existing.docs[0].id;
+                } else {
+                    const roomRef = await addDoc(collection(db, "virtual_rooms"), {
+                        eventId: eventId,
+                        userId: auth.currentUser.uid,
+                        vendorIds: vendorIds,
+                        createdAt: serverTimestamp()
+                    });
+                    roomId = roomRef.id;
+                }
+            } catch (err) {
+                console.error("Error creating room:", err);
+            }
+        }
+
+        function loadMessages() {
+            if (!currentVendorId || !roomId) return;
+
+            const messagesContainer = document.getElementById('messages-container');
+            const messageQuery = query(
+                collection(db, "messages"),
+                where("roomId", "==", roomId),
+                where("vendorId", "==", currentVendorId)
+            );
+
+            onSnapshot(messageQuery, (snapshot) => {
+                messagesContainer.innerHTML = '';
+                snapshot.forEach(doc => {
+                    const msg = doc.data();
+                    const isOwn = msg.senderId === auth.currentUser.uid;
+                    
+                    const messageEl = document.createElement('div');
+                    messageEl.className = `message ${isOwn ? 'own' : 'other'}`;
+                    messageEl.innerHTML = `
+                        <div>
+                            <div class="message-bubble">${msg.text}</div>
+                            <div class="message-time">${new Date(msg.timestamp?.toDate()).toLocaleTimeString()}</div>
+                        </div>
+                    `;
+                    messagesContainer.appendChild(messageEl);
+                });
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            });
+        }
+
+        window.sendMessage = async function() {
+            if (!currentVendorId || !roomId) {
+                alert("Please select a vendor first");
+                return;
+            }
+
+            const input = document.getElementById('message-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            try {
+                await addDoc(collection(db, "messages"), {
+                    roomId: roomId,
+                    vendorId: currentVendorId,
+                    senderId: auth.currentUser.uid,
+                    senderName: auth.currentUser.email,
+                    text: text,
+                    timestamp: serverTimestamp()
+                });
+                input.value = '';
+            } catch (err) {
+                console.error("Error sending message:", err);
+                alert("Error sending message");
+            }
+        }
+
+        window.initiateEscrow = async function() {
+            if (!currentVendor || !eventData) {
+                alert("Please select a vendor first");
+                return;
+            }
+
+            const amount = prompt(`Enter payment amount for ${currentVendor.name} (in Naira):`);
+            if (!amount || isNaN(amount)) return;
+
+            try {
+                const escrowRef = await addDoc(collection(db, "escrows"), {
+                    eventId: eventId,
+                    clientId: auth.currentUser.uid,
+                    clientName: auth.currentUser.email,
+                    vendorId: currentVendorId,
+                    spName: currentVendor.name,
+                    amount: parseFloat(amount),
+                    status: "pending_sp",
+                    createdAt: serverTimestamp(),
+                    bankName: currentVendor.bankName || "N/A",
+                    accNo: currentVendor.accNo || "N/A",
+                    accName: currentVendor.accName || "N/A"
+                });
+
+                alert("Escrow contract created! Waiting for vendor acceptance.");
+                window.location.href = `cordify_escrow.html?id=${escrowRef.id}`;
+            } catch (err) {
+                console.error("Error:", err);
+                alert("Error creating escrow: " + err.message);
+            }
+        }
+
+        // Allow sending message with Enter key
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && e.target.id === 'message-input') {
+                window.sendMessage();
+            }
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent(window.location.href);
+            } else {
+                loadEventData();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Event Vendors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: var(--text-muted); text-decoration: none; font-weight: 600; }
+        .back-link:hover { color: var(--black); }
+        .header { background: var(--white); padding: 40px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+        .header h1 { font-size: 2rem; margin-bottom: 12px; }
+        .header p { color: var(--text-muted); }
+        .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .vendor-card { background: var(--white); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s; }
+        .vendor-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-color: var(--yellow); }
+        .vendor-image { width: 100%; height: 200px; background: linear-gradient(135deg, rgba(251, 192, 45, 0.1), rgba(10, 10, 10, 0.05)); display: flex; align-items: center; justify-content: center; font-size: 2rem; }
+        .vendor-image img { width: 100%; height: 100%; object-fit: cover; }
+        .vendor-body { padding: 20px; }
+        .vendor-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+        .vendor-service { color: var(--yellow); font-weight: 600; font-size: 0.85rem; margin-bottom: 12px; }
+        .vendor-details { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; }
+        .vendor-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .btn { padding: 10px 16px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.85rem; flex: 1; }
+        .btn-primary { background: var(--yellow); color: var(--black); }
+        .btn-primary:hover { background: #fca710; }
+        .btn-secondary { background: #fafafa; color: var(--black); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #f4f4f2; }
+        .btn-remove { background: #FEE2E2; color: #DC2626; }
+        .btn-remove:hover { background: #FCA5A5; }
+        .no-vendors { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .status-badge { display: inline-block; background: var(--yellow-light); color: var(--black); padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-top: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="cordify_my_events.html" class="back-link">← Back to My Events</a>
+        
+        <div class="header">
+            <h1>Vendors for <span id="event-name">Your Event</span></h1>
+            <p>Selected vendors and communication status</p>
+        </div>
+
+        <div class="vendor-grid" id="vendors-grid">
+            <div class="no-vendors">
+                <p>Loading vendors...</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, getDocs, query, where, updateDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const eventId = params.get('eventId');
+
+        async function loadEventAndVendors() {
+            try {
+                // Get event data
+                const eventRef = await getDoc(doc(db, "events", eventId));
+                if (!eventRef.exists()) {
+                    alert("Event not found");
+                    window.history.back();
+                    return;
+                }
+
+                const eventData = eventRef.data();
+                document.getElementById('event-name').textContent = eventData.eventName;
+
+                // Get selected vendors
+                if (!eventData.selectedVendors || eventData.selectedVendors.length === 0) {
+                    document.getElementById('vendors-grid').innerHTML = '<div class="no-vendors" style="grid-column: 1/-1;"><p>No vendors selected yet</p></div>';
+                    return;
+                }
+
+                const vendorGrid = document.getElementById('vendors-grid');
+                vendorGrid.innerHTML = '';
+
+                for (const vendorId of eventData.selectedVendors) {
+                    const vendorRef = await getDoc(doc(db, "registrations", vendorId));
+                    if (vendorRef.exists()) {
+                        const vendor = vendorRef.data();
+                        const card = document.createElement('div');
+                        card.className = 'vendor-card';
+                        card.innerHTML = `
+                            <div class="vendor-image">
+                                ${vendor.profileImageUrl ? `<img src="${vendor.profileImageUrl}" alt="${vendor.name}">` : '👤'}
+                            </div>
+                            <div class="vendor-body">
+                                <div class="vendor-name">${vendor.name}</div>
+                                <div class="vendor-service">${vendor.service}</div>
+                                <div class="vendor-details">
+                                    📍 ${vendor.state}<br>
+                                    ☎️ ${vendor.phone || 'N/A'}
+                                </div>
+                                <div class="status-badge">Added to Event</div>
+                                <div class="vendor-actions">
+                                    <button class="btn btn-primary" onclick="viewMessages('${vendorId}')">Messages</button>
+                                    <button class="btn btn-secondary" onclick="viewProfile('${vendorId}')">Profile</button>
+                                </div>
+                            </div>
+                        `;
+                        vendorGrid.appendChild(card);
+                    }
+                }
+
+            } catch (err) {
+                console.error("Error:", err);
+                alert("Error loading vendors");
+            }
+        }
+
+        window.viewMessages = function(vendorId) {
+            // Redirect to virtual room
+            window.location.href = `cordify_virtual_room.html?eventId=${eventId}&vendors=${vendorId}`;
+        }
+
+        window.viewProfile = function(vendorId) {
+            // Redirect to vendor profile
+            window.location.href = `cordify_directory.html?vendor=${vendorId}`;
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent(window.location.href);
+            } else {
+                loadEventAndVendors();
+            }
+        });
+    </script>
+</body>
+</html>

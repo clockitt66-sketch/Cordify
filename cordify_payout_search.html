@@ -1,0 +1,80 @@
+<<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cordify — Staff Payouts</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); display: flex; justify-content: center; align-items: start; min-height: 100vh; padding: 40px 20px; color: var(--black); }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .main-portal-container { background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); width: 100%; max-width: 500px; border: 1px solid var(--border); }
+        .portal-header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+        .portal-header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .form-group { margin-bottom: 24px; } label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        select, input[type="text"], input[type="number"] { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; outline: none; transition: all 0.2s; background: #fafafa; appearance: none; }
+        select { background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto; }
+        select:focus, input:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .radio-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 5px; }
+        .radio-label-card { display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 14px 10px; border: 1px solid var(--border); border-radius: 12px; text-align: center; font-weight: 600; font-size: 0.9rem; color: var(--text-muted); transition: all 0.2s; background: #fafafa; }
+        .radio-label-card input[type="radio"] { opacity: 0; position: absolute; width: 0; height: 0; }
+        .radio-label-card:has(input[type="radio"]:checked) { background-color: var(--yellow-light); border-color: var(--yellow); color: var(--black); box-shadow: 0 4px 12px rgba(251, 192, 45, 0.1); }
+        .submit-btn { width: 100%; padding: 16px; border-radius: 50px; border: none; background: var(--yellow); color: var(--black); font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
+        .submit-btn:hover { background: #fca710; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(251, 192, 45, 0.3); }
+        .breakdown { background-color: #fafafa; padding: 24px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 24px; display: none; }
+        .breakdown p { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem; color: var(--text-muted); }
+        .breakdown p.total { font-weight: 800; border-top: 1px solid var(--border); padding-top: 16px; margin-bottom: 0; font-size: 1.15rem; color: var(--black); }
+        .breakdown p.total span:last-child { color: var(--yellow); font-size: 1.4rem; font-family: 'Syne', sans-serif; }
+    </style>
+</head>
+<body>
+    <div class="main-portal-container">
+        <div class="portal-header"><h1>Cordify</h1><p>Event Payout Portal &middot; Abuja ICC</p></div>
+        <form id="payout-form">
+            <div class="form-group"><label>Staff Member</label><select id="staff-name" required><option value="" disabled selected>Select your name...</option><option value="Sarah">Sarah</option><option value="Blessing Ogah">Blessing Ogah</option><option value="Other">Other</option></select></div>
+            <div class="form-group"><label>Session Attended</label>
+                <div class="radio-group">
+                    <label class="radio-label-card"><input type="radio" name="session" value="Morning" required> Morning</label>
+                    <label class="radio-label-card"><input type="radio" name="session" value="Evening"> Evening</label>
+                    <label class="radio-label-card"><input type="radio" name="session" value="Both"> Both</label>
+                </div>
+            </div>
+            <div class="breakdown" id="breakdown-section">
+                <p><span>Gross Pay:</span> <span id="gross-pay">₦0</span></p><p><span>Service Charge (10%):</span> <span id="sub-charge" style="color:#DC2626;">-₦0</span></p><p class="total"><span>Net Payout:</span> <span id="net-pay">₦0</span></p>
+            </div>
+            <div id="bank-details-section" style="display: none;">
+                <div class="form-group"><label>Bank Name</label><input type="text" id="bank-name" required></div>
+                <div class="form-group"><label>Account Number</label><input type="number" id="acc-no" required></div>
+                <div class="form-group"><label>Account Name</label><input type="text" id="acc-name" required></div>
+                <button type="submit" class="submit-btn" id="submit-btn">Request Payout</button>
+            </div>
+        </form>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        const rates = { "Morning": { gross: 15000, fee: 1500, net: 13500 }, "Evening": { gross: 20000, fee: 2000, net: 18000 }, "Both": { gross: 35000, fee: 3500, net: 31500 } };
+        let currentPayout = null;
+        document.querySelectorAll('input[name="session"]').forEach(r => {
+            r.addEventListener('change', (e) => {
+                currentPayout = rates[e.target.value];
+                document.getElementById('breakdown-section').style.display = 'block'; document.getElementById('bank-details-section').style.display = 'block';
+                document.getElementById('gross-pay').textContent = '₦' + currentPayout.gross.toLocaleString();
+                document.getElementById('sub-charge').textContent = '-₦' + currentPayout.fee.toLocaleString();
+                document.getElementById('net-pay').textContent = '₦' + currentPayout.net.toLocaleString();
+            });
+        });
+        document.getElementById('payout-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const name = document.getElementById('staff-name').value;
+            const btn = document.getElementById('submit-btn'); btn.textContent = "Submitting securely..."; btn.disabled = true;
+            try { await setDoc(doc(db, "payouts", name), { name, session: document.querySelector('input[name="session"]:checked').value, ...currentPayout, bankName: document.getElementById('bank-name').value.trim(), accNo: document.getElementById('acc-no').value.trim(), accName: document.getElementById('acc-name').value.trim(), timestamp: serverTimestamp() }); alert('Payout requested! Processing within 24 hours.'); e.target.reset(); document.getElementById('breakdown-section').style.display = 'none'; document.getElementById('bank-details-section').style.display = 'none'; } 
+            catch (error) { alert("Error saving data."); } finally { btn.textContent = "Request Payout"; btn.disabled = false; }
+        });
+    </script>
+</body>
+</html>

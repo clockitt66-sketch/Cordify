@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cordify — List Rental Equipment</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); display: flex; justify-content: center; align-items: start; min-height: 100vh; padding: 40px 20px; color: var(--black); }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .main-portal-container { background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); width: 100%; max-width: 550px; border: 1px solid var(--border); }
+        .portal-header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+        .portal-header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .form-group { margin-bottom: 24px; } .form-row { display: flex; gap: 16px; } .form-row .form-group { flex: 1; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        select, input[type="text"], input[type="number"], textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; outline: none; transition: all 0.2s; background: #fafafa; appearance: none; }
+        textarea { resize: vertical; min-height: 100px; }
+        select { background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto; }
+        select:focus, input:focus, textarea:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .submit-btn { width: 100%; padding: 16px; border-radius: 50px; border: none; background: var(--yellow); color: var(--black); font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
+        .submit-btn:hover { background: #fca710; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(251, 192, 45, 0.3); }
+        @media (max-width: 600px) { body { padding: 20px 10px; } .main-portal-container { padding: 30px 20px; } .form-row { flex-direction: column; gap: 0; } }
+    </style>
+</head>
+<body>
+    <div class="main-portal-container">
+        <div class="portal-header"><h1>Cordify Rentals</h1><p>List your event equipment and props for hire.</p></div>
+        <form id="rental-listing-form">
+            <div class="form-group"><label>Vendor / Brand Name</label><input type="text" id="vendor-name" required></div>
+            <div class="form-group"><label>Item Name</label><input type="text" id="item-name" required></div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="item-category" required>
+                    <option value="" disabled selected>Select a Category...</option>
+                    <option value="Furniture (Chairs/Tables)">Furniture (Chairs/Tables)</option><option value="Tents & Canopies">Tents & Canopies</option>
+                    <option value="Power & Generators">Power & Generators</option><option value="Audio & Visual Equipment">Audio & Visual Equipment</option>
+                    <option value="Lighting & Special Effects">Lighting & Special Effects</option><option value="Decor & Props">Decor & Props</option>
+                    <option value="Catering Equipment">Catering Equipment</option><option value="Mobile Restrooms">Mobile Restrooms</option>
+                    <option value="Wardrobe & Styling (Gowns/Suits)">Wardrobe & Styling (Gowns/Suits)</option><option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group"><label>Price per Day (₦)</label><input type="number" id="item-price" min="0" required></div>
+                <div class="form-group"><label>Quantity Available</label><input type="number" id="item-quantity" min="1" required></div>
+            </div>
+            <div class="form-group"><label>State Location</label><select id="item-state" required><option value="" disabled selected>Select State...</option><option value="FCT - Abuja">FCT - Abuja</option><option value="Lagos">Lagos</option><option value="Niger">Niger</option></select></div>
+            <div class="form-group"><label>Item Description & Terms</label><textarea id="item-desc" required></textarea></div>
+            <button type="submit" class="submit-btn" id="submit-btn">Publish Listing</button>
+        </form>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        document.getElementById('rental-listing-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const btn = document.getElementById('submit-btn'); btn.textContent = "Publishing..."; btn.disabled = true;
+            const data = { vendorName: document.getElementById('vendor-name').value.trim(), itemName: document.getElementById('item-name').value.trim(), category: document.getElementById('item-category').value, pricePerDay: parseFloat(document.getElementById('item-price').value), quantity: parseInt(document.getElementById('item-quantity').value), state: document.getElementById('item-state').value, description: document.getElementById('item-desc').value.trim(), status: "Available", timestamp: serverTimestamp() };
+            try { await addDoc(collection(db, "rental_listings"), data); alert('Item successfully listed!'); e.target.reset(); window.scrollTo({top: 0}); } 
+            catch (error) { alert("Network error. Could not publish."); } finally { btn.textContent = "Publish Listing"; btn.disabled = false; }
+        });
+    </script>
+</body>
+</html>

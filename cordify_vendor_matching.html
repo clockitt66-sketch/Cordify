@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Find Vendors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header { background: var(--white); padding: 40px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+        .header h1 { font-size: 2rem; margin-bottom: 12px; }
+        .header p { color: var(--text-muted); font-size: 0.95rem; }
+        .event-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
+        .info-item { background: #fafafa; padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+        .info-item strong { display: block; color: var(--yellow); font-size: 0.85rem; margin-bottom: 4px; }
+        .info-item span { font-weight: 600; }
+        .content { display: grid; grid-template-columns: 300px 1fr; gap: 30px; }
+        @media (max-width: 900px) { .content { grid-template-columns: 1fr; } }
+        .sidebar { background: var(--white); padding: 24px; border-radius: 20px; border: 1px solid var(--border); height: fit-content; }
+        .sidebar h3 { font-size: 1.2rem; margin-bottom: 20px; }
+        .sidebar-section { margin-bottom: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border); }
+        .sidebar-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .sidebar-section h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+        .checkbox-group { display: flex; flex-direction: column; gap: 10px; }
+        .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; cursor: pointer; }
+        .checkbox-label input { width: 18px; height: 18px; accent-color: var(--yellow); cursor: pointer; }
+        .vendor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .vendor-card { background: var(--white); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: all 0.3s; cursor: pointer; }
+        .vendor-card:hover { transform: translateY(-8px); box-shadow: 0 20px 40px rgba(0,0,0,0.1); border-color: var(--yellow); }
+        .vendor-image { width: 100%; height: 200px; background: linear-gradient(135deg, rgba(251, 192, 45, 0.1), rgba(10, 10, 10, 0.05)); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+        .vendor-image img { width: 100%; height: 100%; object-fit: cover; }
+        .vendor-body { padding: 20px; }
+        .vendor-name { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+        .vendor-service { color: var(--yellow); font-weight: 600; font-size: 0.85rem; margin-bottom: 12px; }
+        .vendor-details { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+        .vendor-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .vendor-select { width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 6px; cursor: pointer; accent-color: var(--yellow); }
+        .vendor-select:checked { background: var(--yellow); border-color: var(--yellow); }
+        .view-profile { color: var(--yellow); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+        .view-profile:hover { text-decoration: underline; }
+        .sticky-actions { position: sticky; bottom: 0; background: var(--white); padding: 20px; border-radius: 16px; border: 1px solid var(--border); margin-top: 30px; text-align: center; box-shadow: 0 -5px 20px rgba(0,0,0,0.05); }
+        .button-group { display: flex; gap: 12px; }
+        .btn-primary, .btn-secondary { padding: 14px 24px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; transition: all 0.2s; flex: 1; }
+        .btn-primary { background: var(--yellow); color: var(--black); }
+        .btn-primary:hover { background: #fca710; transform: translateY(-2px); }
+        .btn-primary:disabled { background: #ccc; cursor: not-allowed; }
+        .btn-secondary { background: #fafafa; color: var(--black); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #f4f4f2; }
+        .selected-count { color: var(--text-muted); font-size: 0.9rem; margin-top: 12px; }
+        .no-vendors { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+                <div>
+                    <h1 id="event-name">Loading...</h1>
+                    <p>Select vendors that match your needs within your budget</p>
+                </div>
+            </div>
+            <div class="event-info">
+                <div class="info-item">
+                    <strong>Date & Time</strong>
+                    <span id="event-datetime">-</span>
+                </div>
+                <div class="info-item">
+                    <strong>Location</strong>
+                    <span id="event-location">-</span>
+                </div>
+                <div class="info-item">
+                    <strong>Budget</strong>
+                    <span id="event-budget">-</span>
+                </div>
+                <div class="info-item">
+                    <strong>Guest Count</strong>
+                    <span id="guest-count">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="sidebar">
+                <h3>Services Needed</h3>
+                <div class="sidebar-section">
+                    <h4>Required Services</h4>
+                    <div class="checkbox-group" id="services-list"></div>
+                </div>
+                <div class="sidebar-section">
+                    <h4>Filter by Service Type</h4>
+                    <div class="checkbox-group" id="service-filter"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="vendor-grid" id="vendors-grid">
+                    <div class="no-vendors"><p>Loading vendors...</p></div>
+                </div>
+
+                <div class="sticky-actions">
+                    <div class="selected-count">
+                        Selected: <strong id="selected-count">0</strong> vendors
+                    </div>
+                    <div class="button-group">
+                        <button class="btn-secondary" onclick="window.history.back()">Back</button>
+                        <button class="btn-primary" id="proceed-btn" disabled>Proceed to Virtual Room</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const servicesByEvent = {
+            "Wedding": ["Venue Space", "Caterer", "Decorator", "DJ", "MC", "Photographer", "Videographer", "Florist", "Security"],
+            "Birthday Party": ["Venue Space", "Caterer", "DJ", "Decorator", "Photographer", "MC"],
+            "Corporate Event": ["Venue Space", "Caterer", "Sound Engineer", "Photographer", "MC"],
+            "Religious Gathering": ["Venue Space", "Caterer", "Florist", "Sound Engineer"],
+            "Funeral/Burial": ["Venue Space", "Caterer", "Florist", "MC"],
+            "Graduation": ["Venue Space", "Caterer", "Photographer", "DJ", "Decorator"],
+            "Engagement": ["Venue Space", "Caterer", "Photographer", "Decorator", "DJ"],
+            "Concert": ["Venue Space", "Sound Engineer", "Lighting Technician", "Security"],
+            "Conference": ["Venue Space", "Sound Engineer", "Photographer", "MC"],
+            "Other": ["Venue Space", "Caterer", "Photographer"]
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const eventId = params.get('eventId');
+        let eventData = {};
+        let allVendors = [];
+        let selectedVendors = new Set();
+        let currentServiceFilter = null;
+
+        async function loadEventAndVendors() {
+            try {
+                // Get event data
+                const eventRef = await getDoc(doc(db, "events", eventId));
+                if (!eventRef.exists()) {
+                    alert("Event not found");
+                    window.history.back();
+                    return;
+                }
+
+                eventData = { id: eventId, ...eventRef.data() };
+
+                // Display event info
+                document.getElementById('event-name').textContent = eventData.eventName;
+                document.getElementById('event-datetime').textContent = `${eventData.eventDate} at ${eventData.eventTime}`;
+                document.getElementById('event-location').textContent = `${eventData.city}, ${eventData.state}`;
+                document.getElementById('event-budget').textContent = `₦${eventData.budget.toLocaleString()}`;
+                document.getElementById('guest-count').textContent = eventData.guestCount;
+
+                // Get required services for this event type
+                const requiredServices = servicesByEvent[eventData.eventType] || servicesByEvent["Other"];
+
+                // Display required services
+                const servicesList = document.getElementById('services-list');
+                servicesList.innerHTML = '';
+                requiredServices.forEach(service => {
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-label';
+                    label.innerHTML = `<input type="checkbox" value="${service}" checked disabled> ${service}`;
+                    servicesList.appendChild(label);
+                });
+
+                // Display service filter
+                const serviceFilter = document.getElementById('service-filter');
+                serviceFilter.innerHTML = '';
+                const uniqueServices = [...new Set(requiredServices)];
+                uniqueServices.forEach(service => {
+                    const label = document.createElement('label');
+                    label.className = 'checkbox-label';
+                    label.innerHTML = `<input type="checkbox" value="${service}"> ${service}`;
+                    label.querySelector('input').addEventListener('change', (e) => {
+                        currentServiceFilter = e.target.checked ? e.target.value : null;
+                        filterAndDisplayVendors();
+                    });
+                    serviceFilter.appendChild(label);
+                });
+
+                // Load vendors
+                await loadVendors(requiredServices);
+
+            } catch (err) {
+                console.error("Error:", err);
+                alert("Error loading event");
+            }
+        }
+
+        async function loadVendors(requiredServices) {
+            try {
+                const vendorQuery = query(
+                    collection(db, "registrations"),
+                    where("service", "in", requiredServices)
+                );
+                const snapshot = await getDocs(vendorQuery);
+                allVendors = [];
+                snapshot.forEach(doc => {
+                    const vendor = { id: doc.id, ...doc.data() };
+                    allVendors.push(vendor);
+                });
+
+                filterAndDisplayVendors();
+            } catch (err) {
+                console.error("Error loading vendors:", err);
+                document.getElementById('vendors-grid').innerHTML = '<div class="no-vendors"><p>Error loading vendors</p></div>';
+            }
+        }
+
+        function filterAndDisplayVendors() {
+            const grid = document.getElementById('vendors-grid');
+            let filteredVendors = allVendors;
+
+            // Filter by service if selected
+            if (currentServiceFilter) {
+                filteredVendors = allVendors.filter(v => v.service === currentServiceFilter);
+            }
+
+            // Filter by budget (vendors within the event budget or flexible)
+            filteredVendors = filteredVendors.filter(v => {
+                // If vendor has rates, check if affordable; otherwise show
+                return !v.rate || v.rate <= eventData.budget;
+            });
+
+            grid.innerHTML = '';
+            if (filteredVendors.length === 0) {
+                grid.innerHTML = '<div class="no-vendors" style="grid-column: 1/-1;"><p>No vendors found matching your criteria</p></div>';
+                return;
+            }
+
+            filteredVendors.forEach(vendor => {
+                const card = document.createElement('div');
+                card.className = 'vendor-card';
+                card.innerHTML = `
+                    <div class="vendor-image">
+                        ${vendor.profileImageUrl ? `<img src="${vendor.profileImageUrl}" alt="${vendor.name}">` : '👤'}
+                    </div>
+                    <div class="vendor-body">
+                        <div class="vendor-name">${vendor.name}</div>
+                        <div class="vendor-service">${vendor.service}</div>
+                        <div class="vendor-details">
+                            📍 ${vendor.state}<br>
+                            ☎️ ${vendor.phone || 'N/A'}
+                        </div>
+                        <div class="vendor-footer">
+                            <input type="checkbox" class="vendor-select" value="${vendor.id}" onchange="updateSelection()">
+                            <a href="cordify_directory.html" class="view-profile">View Profile →</a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.updateSelection = function() {
+            const checkboxes = document.querySelectorAll('.vendor-select:checked');
+            selectedVendors.clear();
+            checkboxes.forEach(cb => selectedVendors.add(cb.value));
+            document.getElementById('selected-count').textContent = selectedVendors.size;
+            document.getElementById('proceed-btn').disabled = selectedVendors.size === 0;
+        }
+
+        document.getElementById('proceed-btn').addEventListener('click', () => {
+            if (selectedVendors.size === 0) {
+                alert("Please select at least one vendor");
+                return;
+            }
+            // Redirect to virtual room
+            window.location.href = `cordify_virtual_room.html?eventId=${eventId}&vendors=${Array.from(selectedVendors).join(',')}`;
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent(window.location.href);
+            } else {
+                loadEventAndVendors();
+            }
+        });
+    </script>
+</body>
+</html>

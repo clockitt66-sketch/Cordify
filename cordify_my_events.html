@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — My Events</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .header h1 { font-size: 2.2rem; }
+        .header a { background: var(--yellow); color: var(--black); padding: 12px 24px; border-radius: 50px; text-decoration: none; font-weight: 700; transition: all 0.2s; }
+        .header a:hover { background: #fca710; }
+        .tabs { display: flex; gap: 12px; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+        .tab-btn { padding: 12px 20px; background: transparent; border: none; cursor: pointer; font-weight: 600; font-size: 1rem; border-bottom: 3px solid transparent; transition: all 0.2s; color: var(--text-muted); }
+        .tab-btn.active { color: var(--yellow); border-color: var(--yellow); }
+        .tab-btn:hover { color: var(--black); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+        .event-card { background: var(--white); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.05); transition: all 0.3s; }
+        .event-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,0.1); }
+        .event-image { width: 100%; height: 150px; background: linear-gradient(135deg, rgba(251, 192, 45, 0.1), rgba(10, 10, 10, 0.05)); display: flex; align-items: center; justify-content: center; }
+        .event-image img { width: 100%; height: 100%; object-fit: cover; }
+        .event-body { padding: 20px; }
+        .event-name { font-size: 1.2rem; font-weight: 700; margin-bottom: 8px; }
+        .event-type { color: var(--yellow); font-weight: 600; font-size: 0.85rem; margin-bottom: 12px; }
+        .event-details { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.6; }
+        .event-footer { display: flex; gap: 8px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .event-action { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+        .action-primary { background: var(--yellow); color: var(--black); }
+        .action-primary:hover { background: #fca710; }
+        .action-secondary { background: #fafafa; color: var(--black); border: 1px solid var(--border); }
+        .action-secondary:hover { background: #f4f4f2; }
+        .status-badge { display: inline-block; padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; }
+        .status-active { background: #D1FAE5; color: #065F46; }
+        .status-pending { background: #FEF3C7; color: #B45309; }
+        .status-completed { background: #DBEAFE; color: #0C4A6E; }
+        .empty-state { text-align: center; padding: 60px 20px; }
+        .empty-state h3 { margin-bottom: 12px; }
+        .empty-state p { color: var(--text-muted); margin-bottom: 24px; }
+        .empty-state a { display: inline-block; background: var(--yellow); color: var(--black); padding: 12px 24px; border-radius: 50px; text-decoration: none; font-weight: 700; transition: all 0.2s; }
+        .empty-state a:hover { background: #fca710; }
+        .vendor-list { background: var(--white); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+        .vendor-item { display: flex; gap: 20px; padding: 20px; border-bottom: 1px solid var(--border); align-items: center; }
+        .vendor-item:last-child { border-bottom: none; }
+        .vendor-avatar { width: 60px; height: 60px; border-radius: 50%; background: var(--yellow-light); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+        .vendor-info { flex: 1; }
+        .vendor-name { font-weight: 700; margin-bottom: 4px; }
+        .vendor-details { font-size: 0.9rem; color: var(--text-muted); }
+        .vendor-actions { display: flex; gap: 8px; }
+        .vendor-actions a { padding: 8px 16px; background: var(--yellow); color: var(--black); border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.85rem; transition: all 0.2s; }
+        .vendor-actions a:hover { background: #fca710; }
+        .no-vendors { padding: 40px 20px; text-align: center; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>My Events</h1>
+            <a href="cordify_event_creation.html">+ Create New Event</a>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="active-events">Active Events</button>
+            <button class="tab-btn" data-tab="completed-events">Completed</button>
+            <button class="tab-btn" data-tab="archived-events">Archived</button>
+        </div>
+
+        <div id="active-events" class="tab-content active">
+            <div class="events-grid" id="active-grid"></div>
+        </div>
+
+        <div id="completed-events" class="tab-content">
+            <div class="events-grid" id="completed-grid"></div>
+        </div>
+
+        <div id="archived-events" class="tab-content">
+            <div class="events-grid" id="archived-grid"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        async function loadEvents() {
+            try {
+                const eventsQuery = query(
+                    collection(db, "events"),
+                    where("userId", "==", auth.currentUser.uid)
+                );
+                const snapshot = await getDocs(eventsQuery);
+
+                const activeEvents = [];
+                const completedEvents = [];
+                const archivedEvents = [];
+
+                snapshot.forEach(doc => {
+                    const event = { id: doc.id, ...doc.data() };
+                    if (event.status === "Active") {
+                        activeEvents.push(event);
+                    } else if (event.status === "Completed") {
+                        completedEvents.push(event);
+                    } else if (event.status === "Archived") {
+                        archivedEvents.push(event);
+                    }
+                });
+
+                displayEvents("active-grid", activeEvents);
+                displayEvents("completed-grid", completedEvents);
+                displayEvents("archived-grid", archivedEvents);
+
+            } catch (err) {
+                console.error("Error loading events:", err);
+            }
+        }
+
+        function displayEvents(gridId, events) {
+            const grid = document.getElementById(gridId);
+            if (events.length === 0) {
+                grid.innerHTML = '<div class="empty-state" style="grid-column: 1/-1;"><h3>No events yet</h3><p>Create your first event to get started</p><a href="cordify_event_creation.html">Create Event</a></div>';
+                return;
+            }
+
+            grid.innerHTML = '';
+            events.forEach(event => {
+                const eventDate = new Date(event.eventDate);
+                const card = document.createElement('div');
+                card.className = 'event-card';
+                card.innerHTML = `
+                    <div class="event-image">
+                        ${event.photoUrl ? `<img src="${event.photoUrl}" alt="${event.eventName}">` : '📅'}
+                    </div>
+                    <div class="event-body">
+                        <span class="status-badge status-${event.status.toLowerCase()}">${event.status}</span>
+                        <div class="event-name">${event.eventName}</div>
+                        <div class="event-type">${event.eventType}</div>
+                        <div class="event-details">
+                            📍 ${event.city}, ${event.state}<br>
+                            📅 ${eventDate.toLocaleDateString()}<br>
+                            💰 ₦${event.budget.toLocaleString()}<br>
+                            👥 ${event.guestCount} guests
+                        </div>
+                        <div class="event-footer">
+                            <button class="event-action action-primary" onclick="viewEvent('${event.id}')">View Details</button>
+                            <button class="event-action action-secondary" onclick="manageVendors('${event.id}')">Vendors</button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                btn.classList.add('active');
+                const tabName = btn.dataset.tab;
+                document.getElementById(tabName).classList.add('active');
+            });
+        });
+
+        window.viewEvent = function(eventId) {
+            window.location.href = `cordify_event_details.html?eventId=${eventId}`;
+        }
+
+        window.manageVendors = function(eventId) {
+            window.location.href = `cordify_event_vendors.html?eventId=${eventId}`;
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent(window.location.href);
+            } else {
+                loadEvents();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Create Event</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { max-width: 800px; margin: 0 auto; background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+        .header { text-align: center; margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+        .header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .header p { color: var(--text-muted); font-size: 0.95rem; }
+        .form-group { margin-bottom: 24px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="time"], input[type="file"], select, textarea {
+            width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; outline: none; transition: all 0.2s; background: #fafafa; font-family: inherit;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        input:focus, select:focus, textarea:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .form-row { grid-template-columns: 1fr; } }
+        .image-preview { width: 100%; max-width: 300px; height: 200px; border-radius: 12px; object-fit: cover; border: 2px solid var(--border); margin-top: 12px; }
+        .button-group { display: flex; gap: 12px; margin-top: 32px; }
+        .submit-btn, .btn-secondary { padding: 16px 32px; border-radius: 50px; border: none; font-weight: 700; font-size: 1rem; cursor: pointer; transition: all 0.2s; flex: 1; }
+        .submit-btn { background: var(--yellow); color: var(--black); }
+        .submit-btn:hover { background: #fca710; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(251, 192, 45, 0.3); }
+        .submit-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+        .btn-secondary { background: #fafafa; color: var(--black); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #f4f4f2; }
+        .error-msg { color: #DC2626; background: #FEF2F2; border: 1px solid #FCA5A5; padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; }
+        .success-msg { color: #16A34A; background: #F0FDF4; border: 1px solid #86EFAC; padding: 12px; border-radius: 8px; margin-bottom: 20px; display: none; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: var(--text-muted); text-decoration: none; font-weight: 600; }
+        .back-link:hover { color: var(--black); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="index.html" class="back-link">← Back to Home</a>
+        <div class="header">
+            <h1>List Your Event</h1>
+            <p>Tell us about your event and we'll recommend the perfect service providers</p>
+        </div>
+        
+        <div id="error-msg" class="error-msg"></div>
+        <div id="success-msg" class="success-msg"></div>
+
+        <form id="event-form">
+            <div class="form-group">
+                <label>Event Name</label>
+                <input type="text" id="event-name" placeholder="e.g., Sarah's Wedding Reception" required>
+            </div>
+
+            <div class="form-group">
+                <label>Event Type</label>
+                <select id="event-type" required>
+                    <option value="" disabled selected>Select Event Type...</option>
+                    <option value="Wedding">Wedding</option>
+                    <option value="Birthday Party">Birthday Party</option>
+                    <option value="Corporate Event">Corporate Event</option>
+                    <option value="Religious Gathering">Religious Gathering</option>
+                    <option value="Funeral/Burial">Funeral/Burial</option>
+                    <option value="Graduation">Graduation</option>
+                    <option value="Engagement">Engagement</option>
+                    <option value="Concert">Concert</option>
+                    <option value="Conference">Conference</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Occasion/Description</label>
+                <textarea id="event-description" placeholder="Tell us more about the event..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Event Date</label>
+                    <input type="date" id="event-date" required>
+                </div>
+                <div class="form-group">
+                    <label>Event Time</label>
+                    <input type="time" id="event-time" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Location/State</label>
+                <select id="event-state" required>
+                    <option value="" disabled selected>Select State...</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>City/LGA</label>
+                <input type="text" id="event-city" placeholder="Enter city or LGA" required>
+            </div>
+
+            <div class="form-group">
+                <label>Budget (in Naira)</label>
+                <input type="number" id="event-budget" placeholder="e.g., 500000" required>
+            </div>
+
+            <div class="form-group">
+                <label>Event Photo</label>
+                <input type="file" id="event-photo" accept="image/*">
+                <img id="photo-preview" class="image-preview" style="display: none;">
+            </div>
+
+            <div class="form-group">
+                <label>Number of Guests (Estimated)</label>
+                <input type="number" id="guest-count" placeholder="e.g., 100" required>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-secondary" onclick="window.history.back()">Cancel</button>
+                <button type="submit" class="submit-btn" id="submit-btn">Create Event & Get Vendors</button>
+            </div>
+        </form>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const nigerianStates = [
+            "Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno",
+            "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo", "Jigawa",
+            "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun",
+            "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"
+        ];
+
+        // Populate states
+        const stateSelect = document.getElementById('event-state');
+        nigerianStates.forEach(state => {
+            stateSelect.add(new Option(state, state));
+        });
+
+        // Photo preview
+        document.getElementById('event-photo').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const preview = document.getElementById('photo-preview');
+                    preview.src = event.target.result;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Cloudinary upload helper
+        async function uploadToCloudinary(file) {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("upload_preset", "cordify_vendors");
+            const response = await fetch("https://api.cloudinary.com/v1_1/doqxhpp18/image/upload", { method: "POST", body: formData });
+            if (!response.ok) throw new Error("Upload failed");
+            const data = await response.json();
+            return data.secure_url;
+        }
+
+        // Form submission
+        document.getElementById('event-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Check authentication
+            if (!auth.currentUser) {
+                document.getElementById('error-msg').textContent = "Please login to create an event";
+                document.getElementById('error-msg').style.display = 'block';
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent('cordify_event_creation.html');
+                return;
+            }
+
+            const btn = document.getElementById('submit-btn');
+            btn.textContent = "Creating Event...";
+            btn.disabled = true;
+
+            try {
+                let photoUrl = "";
+                const photoFile = document.getElementById('event-photo').files[0];
+                if (photoFile) {
+                    btn.textContent = "Uploading Photo...";
+                    photoUrl = await uploadToCloudinary(photoFile);
+                }
+
+                btn.textContent = "Saving Event...";
+
+                const eventData = {
+                    userId: auth.currentUser.uid,
+                    eventName: document.getElementById('event-name').value,
+                    eventType: document.getElementById('event-type').value,
+                    description: document.getElementById('event-description').value,
+                    eventDate: document.getElementById('event-date').value,
+                    eventTime: document.getElementById('event-time').value,
+                    state: document.getElementById('event-state').value,
+                    city: document.getElementById('event-city').value,
+                    budget: parseFloat(document.getElementById('event-budget').value),
+                    guestCount: parseInt(document.getElementById('guest-count').value),
+                    photoUrl: photoUrl,
+                    createdAt: serverTimestamp(),
+                    status: "Active",
+                    selectedVendors: [],
+                    haveVendors: []
+                };
+
+                const eventRef = await addDoc(collection(db, "events"), eventData);
+
+                document.getElementById('success-msg').textContent = "Event created! Redirecting to vendor selection...";
+                document.getElementById('success-msg').style.display = 'block';
+
+                // Redirect to vendor matching page
+                setTimeout(() => {
+                    window.location.href = `cordify_vendor_matching.html?eventId=${eventRef.id}`;
+                }, 2000);
+
+            } catch (err) {
+                console.error("Error:", err);
+                document.getElementById('error-msg').textContent = "Error creating event: " + err.message;
+                document.getElementById('error-msg').style.display = 'block';
+                btn.textContent = "Create Event & Get Vendors";
+                btn.disabled = false;
+            }
+        });
+
+        // Check if user is logged in
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                // Redirect to login
+                setTimeout(() => {
+                    window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent('cordify_event_creation.html');
+                }, 2000);
+            }
+        });
+    </script>
+</body>
+</html>

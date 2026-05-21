@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>Cordify - Staff Payout Portal</title>
+    <style>
+        :root {
+            --cite-brand-yellow: #FBC02D;
+            --cite-brand-black: #000000;
+            --cite-brand-red: #D32F2F;
+            --cite-bg-white: #FFFFFF;
+            --cite-base-grey: #f3f4f6;
+            --cite-text-white: #FFFFFF;
+            --cite-input-border: #cccccc;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+        body { background-color: var(--cite-base-grey); display: flex; justify-content: center; align-items: start; min-height: 100vh; padding: 20px; }
+
+        .main-portal-container { background: var(--cite-bg-white); padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 500px; margin-top: 5vh; border: 1px solid var(--cite-brand-yellow); }
+
+        .portal-header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid var(--cite-base-grey); padding-bottom: 20px; }
+        .portal-header h1 { color: var(--cite-brand-black); font-size: 2.2rem; letter-spacing: -0.5px; }
+        .portal-header p { color: #777; font-size: 0.95rem; font-weight: 500; }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--cite-brand-black); font-size: 0.9rem; }
+
+        select, input[type="text"], input[type="number"] { 
+            width: 100%; 
+            padding: 14px 16px; 
+            border: 1px solid var(--cite-input-border); 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            outline: none; 
+            transition: border-color 0.2s, box-shadow 0.2s; 
+            appearance: none;
+            background: #fff;
+        }
+        select:focus, input:focus { border-color: var(--cite-brand-yellow); box-shadow: 0 0 0 3px rgba(251, 192, 45, 0.2); }
+
+        /* Modern clickable radio button cards */
+        .radio-group { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 10px; }
+        .radio-label-card { 
+            display: flex; align-items: center; justify-content: center; cursor: pointer; 
+            padding: 15px 10px; border: 1px solid var(--cite-input-border); border-radius: 10px; 
+            text-align: center; font-weight: 600; font-size: 0.9rem; color: #555; 
+            transition: all 0.2s;
+            background: #fdfdfd;
+        }
+        .radio-label-card input[type="radio"] { opacity: 0; position: absolute; width: 0; height: 0; }
+        .radio-label-card:has(input[type="radio"]:checked) { 
+            background-color: var(--cite-brand-yellow); 
+            border-color: var(--cite-brand-yellow); 
+            color: var(--cite-brand-black); 
+            box-shadow: 0 4px 10px rgba(251, 192, 45, 0.4); 
+            transform: translateY(-2px);
+        }
+        .radio-label-card:hover:not(:has(input[type="radio"]:checked)) { border-color: var(--cite-brand-yellow); background-color: #fffbef; }
+
+        /* Breakdown styled as a modern card */
+        .breakdown { background-color: #fafafa; padding: 25px; border-radius: 12px; border: 1px solid var(--cite-base-grey); margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .breakdown p { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 0.95rem; color: var(--cite-brand-black); }
+        .breakdown span:last-child { font-weight: 700; font-size: 1.05rem; }
+        .breakdown p.sub-charge-line { color: var(--cite-brand-red); }
+        .breakdown p.sub-charge-line span:last-child { font-weight: normal; font-size: 0.95rem; }
+        
+        .breakdown .sub-text { font-size: 0.8rem; font-weight: normal; color: #888; }
+        .breakdown p.total { font-weight: 800; border-top: 2px solid var(--cite-base-grey); padding-top: 18px; margin-bottom: 0; font-size: 1.25rem; color: var(--cite-brand-black); }
+        .breakdown p.total span:last-child { color: var(--cite-brand-yellow); font-size: 1.4rem; }
+
+        .submit-btn { 
+            width: 100%; padding: 16px; border-radius: 10px; border: none; 
+            background: var(--cite-brand-yellow); 
+            color: var(--cite-brand-black); 
+            font-weight: 800; font-size: 1.1rem; 
+            cursor: pointer; transition: background 0.2s, box-shadow 0.2s; 
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 10px rgba(251, 192, 45, 0.3);
+        }
+        .submit-btn:hover { background: #fca710; box-shadow: 0 6px 15px rgba(251, 192, 45, 0.5); }
+        .submit-btn:active { transform: translateY(1px); }
+        .submit-btn:disabled { background: var(--cite-input-border); color: #888; cursor: not-allowed; box-shadow: none; }
+
+        /* For smoothly centering the form on mobile vs desktop */
+        @media (max-width: 600px) { body { padding: 10px; align-items: start; } .main-portal-container { padding: 25px; margin-top: 2vh; border-radius: 15px; } .portal-header h1 { font-size: 1.8rem; } }
+    </style>
+
+</head>
+<body>
+    <div class="main-portal-container" id="user-portal">
+        <div class="portal-header"><h1>Cordify</h1>
+        <p>Event Payout Portal &middot; Abuja ICC</p></div>
+
+        <form id="payout-form">
+            <div class="form-group">
+                <label for="staff-name">Staff Member</label>
+                <select id="staff-name" required>
+                    <option value="" disabled selected>Select your name...</option>
+                    <!-- JavaScript will populate options -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Session Attended</label>
+                <div class="radio-group">
+                    <label class="radio-label-card"><input type="radio" name="session" value="Morning" required> Morning</label>
+                    <label class="radio-label-card"><input type="radio" name="session" value="Evening"> Evening</label>
+                    <label class="radio-label-card"><input type="radio" name="session" value="Both"> Both</label>
+                </div>
+            </div>
+
+            <div class="breakdown" id="breakdown-section" style="display: none;">
+                <p><span>Gross Pay:</span> <span id="gross-pay" style="color: var(--cite-brand-black);">₦0</span></p>
+                <p class="sub-charge-line"><span>Service Charge <span class="sub-text">(10%)</span>:</span> <span id="sub-charge">-₦0</span></p>
+                <p class="total"><span>Net Payout:</span> <span id="net-pay">₦0</span></p>
+            </div>
+
+            <div id="bank-details-section" style="display: none;">
+                <div class="form-group">
+                    <label for="bank-name">Bank Name</label>
+                    <input type="text" id="bank-name" placeholder="e.g., GTBank, Zenith, Opay" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="acc-no">Account Number</label>
+                    <input type="number" id="acc-no" placeholder="10-digit account number" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="acc-name">Account Name</label>
+                    <input type="text" id="acc-name" placeholder="Ensure exact match with bank" required autocomplete="off">
+                </div>
+                <button type="submit" class="submit-btn" id="submit-btn">Request Payout</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Firebase Integration (Modular SDK) and Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        // Firebase Configuration (from your keys)
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b",
+            measurementId: "G-6ZGYCQ0EZ2"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Staff List provided by user
+        const staffList = [
+            "Abubakar Maryam", "Adole Martha Onyeche", "Ale Zainab", "Becky Esosa Osarenkhoe",
+            "Charles Cynthia Amaka", "Emmanuella.K", "Esther Elima Odido", "Faith Ariel",
+            "Faith Vincent", "Joy Vincent", "Juliet Mbonu", "Micheal Augustine O.",
+            "Nnadi Mercy", "Ofoma Ijeoma", "Oluwatosin Blessing", "Tosin",
+            "Agbo Clement", "Anthony Favour", "Chisom", "David Jonathan",
+            "Emmanuela", "Grace", "Isaiah Miracle Okon", "Jeremiah Esther",
+            "Love Abdullahi", "Nnenna", "Okpe Gift", "Ruth Edu", "Udeh Esther",
+            "Chinaka Anthony Nzube","Ifunaya Loveth", "Faruk Kasim"
+        ].sort();
+
+        // Populate Staff Dropdown
+        const nameSelect = document.getElementById('staff-name');
+        staffList.forEach(name => {
+            const option = document.createElement('option');
+            option.value = name;
+            option.textContent = name;
+            nameSelect.appendChild(option);
+        });
+
+        // Pay Structure and Calculations
+        const rates = {
+            "Morning": { gross: 15000, fee: 1500, net: 13500 },
+            "Evening": { gross: 20000, fee: 2000, net: 18000 },
+            "Both": { gross: 35000, fee: 3500, net: 31500 }
+        };
+        let currentPayout = null;
+
+        // Session Selection Event Listener
+        document.querySelectorAll('input[name="session"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                const val = e.target.value;
+                currentPayout = rates[val];
+                
+                // Show breakdown
+                const breakdown = document.getElementById('breakdown-section');
+                breakdown.style.display = 'block';
+                document.getElementById('gross-pay').textContent = '₦' + currentPayout.gross.toLocaleString();
+                document.getElementById('sub-charge').textContent = '-₦' + currentPayout.fee.toLocaleString();
+                document.getElementById('net-pay').textContent = '₦' + currentPayout.net.toLocaleString();
+                
+                // Show bank details form
+                const bankSection = document.getElementById('bank-details-section');
+                bankSection.style.display = 'block';
+                // Smooth scroll to bank form on mobile
+                setTimeout(() => {
+                    bankSection.scrollIntoView({ behavior: 'smooth', block: 'end' });
+                }, 100);
+            });
+        });
+
+        // Form Submission Event Listener
+        document.getElementById('payout-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Get form values
+            const name = document.getElementById('staff-name').value;
+            const session = document.querySelector('input[name="session"]:checked').value;
+            const bankName = document.getElementById('bank-name').value.trim();
+            const accNo = document.getElementById('acc-no').value.trim();
+            const accName = document.getElementById('acc-name').value.trim();
+
+            if (!name) {
+                alert('Please select your name from the dropdown.');
+                return;
+            }
+
+            // Update button state to loading
+            const submitBtn = document.getElementById('submit-btn');
+            submitBtn.textContent = "Submitting securely...";
+            submitBtn.disabled = true;
+
+            // Prepare payout data object
+            const payoutData = { 
+                name, 
+                session, 
+                ...currentPayout, 
+                bankName, 
+                accNo, 
+                accName,
+                timestamp: serverTimestamp() // Adds secure server-side time
+            };
+
+            try {
+                // Save to Firestore 'payouts' collection, using staff name as the Document ID 
+                // Using setDoc(doc(db, "collection", "doc_id"), data)
+                // Using staff name as ID prevents duplicate entries per event.
+                await setDoc(doc(db, "payouts", name), payoutData);
+                
+                alert('Payout requested successfully! Payout will be made within 24 hours.');
+                
+                // Reset form and UI states
+                e.target.reset();
+                document.getElementById('breakdown-section').style.display = 'none';
+                document.getElementById('bank-details-section').style.display = 'none';
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            } catch (error) {
+                console.error("Error saving data: ", error);
+                alert("There was an error saving your details. Please check your network and try again.");
+            } finally {
+                submitBtn.textContent = "Request Payout";
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

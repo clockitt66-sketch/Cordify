@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Event Details</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); padding: 40px 20px; color: var(--black); min-height: 100vh; }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .back-link { display: inline-block; margin-bottom: 20px; color: var(--text-muted); text-decoration: none; font-weight: 600; }
+        .back-link:hover { color: var(--black); }
+        .header { background: var(--white); padding: 40px; border-radius: 20px; margin-bottom: 30px; border: 1px solid var(--border); box-shadow: 0 10px 40px rgba(0,0,0,0.05); }
+        .header h1 { font-size: 2.2rem; margin-bottom: 12px; }
+        .header-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 24px; }
+        .info-block { background: var(--grey); padding: 16px; border-radius: 12px; border: 1px solid var(--border); }
+        .info-block strong { display: block; color: var(--yellow); font-size: 0.85rem; margin-bottom: 6px; }
+        .info-block span { display: block; font-size: 1.1rem; font-weight: 700; }
+        .event-image { width: 100%; height: 300px; border-radius: 16px; object-fit: cover; background: linear-gradient(135deg, rgba(251, 192, 45, 0.1), rgba(10, 10, 10, 0.05)); margin-bottom: 30px; }
+        .content-section { background: var(--white); padding: 30px; border-radius: 16px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .content-section h2 { font-size: 1.5rem; margin-bottom: 16px; }
+        .content-section p { line-height: 1.8; color: var(--text-muted); }
+        .action-buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .btn { padding: 14px 24px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+        .btn-primary { background: var(--yellow); color: var(--black); }
+        .btn-primary:hover { background: #fca710; }
+        .btn-secondary { background: #fafafa; color: var(--black); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: #f4f4f2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="cordify_my_events.html" class="back-link">← Back to My Events</a>
+        
+        <div class="header">
+            <h1 id="event-name">Loading...</h1>
+            <img id="event-photo" class="event-image" style="display: none;">
+            <div class="header-info">
+                <div class="info-block">
+                    <strong>Date & Time</strong>
+                    <span id="event-datetime">-</span>
+                </div>
+                <div class="info-block">
+                    <strong>Location</strong>
+                    <span id="event-location">-</span>
+                </div>
+                <div class="info-block">
+                    <strong>Budget</strong>
+                    <span id="event-budget">-</span>
+                </div>
+                <div class="info-block">
+                    <strong>Guests</strong>
+                    <span id="guest-count">-</span>
+                </div>
+                <div class="info-block">
+                    <strong>Status</strong>
+                    <span id="event-status">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-section">
+            <h2>Event Type</h2>
+            <p id="event-type">-</p>
+        </div>
+
+        <div class="content-section">
+            <h2>Description</h2>
+            <p id="event-description">-</p>
+        </div>
+
+        <div class="content-section">
+            <h2>Actions</h2>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="editEvent()">Edit Event</button>
+                <button class="btn btn-secondary" onclick="manageVendors()">Manage Vendors</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        const params = new URLSearchParams(window.location.search);
+        const eventId = params.get('eventId');
+
+        async function loadEvent() {
+            try {
+                const eventRef = await getDoc(doc(db, "events", eventId));
+                if (!eventRef.exists()) {
+                    alert("Event not found");
+                    window.history.back();
+                    return;
+                }
+
+                const event = eventRef.data();
+                document.getElementById('event-name').textContent = event.eventName;
+                document.getElementById('event-type').textContent = event.eventType;
+                document.getElementById('event-description').textContent = event.description || "No description provided";
+                document.getElementById('event-datetime').textContent = `${event.eventDate} at ${event.eventTime}`;
+                document.getElementById('event-location').textContent = `${event.city}, ${event.state}`;
+                document.getElementById('event-budget').textContent = `₦${event.budget.toLocaleString()}`;
+                document.getElementById('guest-count').textContent = event.guestCount;
+                document.getElementById('event-status').textContent = event.status;
+
+                if (event.photoUrl) {
+                    document.getElementById('event-photo').src = event.photoUrl;
+                    document.getElementById('event-photo').style.display = 'block';
+                }
+
+            } catch (err) {
+                console.error("Error:", err);
+                alert("Error loading event");
+            }
+        }
+
+        window.editEvent = function() {
+            alert("Event edit functionality coming soon");
+        }
+
+        window.manageVendors = function() {
+            window.location.href = `cordify_event_vendors.html?eventId=${eventId}`;
+        }
+
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'cordify_auth.html?redirect=' + encodeURIComponent(window.location.href);
+            } else {
+                loadEvent();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — Rental Marketplace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); color: var(--black); min-height: 100vh; display: flex; flex-direction: column; }
+        h1, h2, h3, .logo { font-family: 'Syne', sans-serif; }
+        header { background: var(--white); padding: 40px 5% 20px; border-bottom: 1px solid var(--border); }
+        .nav-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--yellow); letter-spacing: -0.5px; text-decoration: none; }
+        .back-link { font-weight: 600; color: var(--text-muted); text-decoration: none; font-size: 0.95rem; transition: 0.2s; }
+        .back-link:hover { color: var(--black); }
+        .header-content h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -1px; margin-bottom: 8px; }
+        .header-content p { color: var(--text-muted); font-size: 1.05rem; }
+        .filters-container { background: var(--white); padding: 20px 5%; border-bottom: 1px solid var(--border); display: flex; gap: 16px; flex-wrap: wrap; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+        .filter-input { flex: 1; min-width: 250px; position: relative; }
+        .filter-input input, .filter-input select { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 0.95rem; outline: none; transition: 0.2s; background: #fafafa; }
+        .filter-input select { appearance: none; background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto; cursor: pointer; }
+        .filter-input input:focus, .filter-input select:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .marketplace { padding: 40px 5%; flex: 1; } .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+        .item-card { background: var(--white); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; transition: 0.3s; display: flex; flex-direction: column; }
+        .item-card:hover { transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,0,0,0.06); border-color: var(--yellow); }
+        .card-img-placeholder { height: 180px; background: var(--grey); display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border); position: relative; }
+        .card-img-placeholder span { font-size: 3rem; opacity: 0.1; font-family: 'Syne', sans-serif; font-weight: 800; }
+        .card-badge { position: absolute; top: 12px; right: 12px; background: var(--yellow); color: var(--black); font-size: 0.75rem; font-weight: 700; padding: 4px 10px; border-radius: 50px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .card-content { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .card-vendor { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; margin-bottom: 4px; }
+        .card-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 12px; line-height: 1.3; }
+        .card-details { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+        .card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
+        .card-price { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--black); } .card-price small { font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 500; color: var(--text-muted); }
+        .btn-rent { background: var(--black); color: var(--white); border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: 0.2s; text-decoration: none; display: inline-block; }
+        .btn-rent:hover { background: var(--yellow); color: var(--black); }
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); grid-column: 1 / -1; } .empty-state h3 { font-size: 1.5rem; color: var(--black); margin-bottom: 8px; }
+        @media (max-width: 600px) { .filter-input { flex: 100%; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-top"><a href="index.html" class="logo"><img src="logo.png" alt="Cordify" style="height:36px;"></a><a href="index.html" class="back-link">← Back to Home</a></div>
+        <div class="header-content"><h1>Rental Marketplace</h1><p>Browse event equipment, furniture, and props listed by verified Cordify vendors.</p></div>
+    </header>
+    <div class="filters-container">
+        <div class="filter-input"><input type="text" id="search-input" placeholder="Search for items or vendors..."></div>
+        <div class="filter-input" style="max-width: 250px;">
+            <select id="category-filter">
+                <option value="All">All Categories</option><option value="Furniture (Chairs/Tables)">Furniture</option><option value="Tents & Canopies">Tents & Canopies</option><option value="Power & Generators">Generators</option><option value="Audio & Visual Equipment">Audio & Visual</option><option value="Lighting & Special Effects">Lighting</option><option value="Decor & Props">Decor & Props</option><option value="Catering Equipment">Catering Equipment</option><option value="Mobile Restrooms">Mobile Restrooms</option><option value="Wardrobe & Styling (Gowns/Suits)">Wardrobe</option><option value="Other">Other</option>
+            </select>
+        </div>
+    </div>
+    <main class="marketplace">
+        <div class="grid" id="marketplace-grid"><div class="empty-state" id="loading-state"><h3>Loading Equipment...</h3><p>Fetching the latest listings from our network.</p></div></div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        let allListings = []; const grid = document.getElementById('marketplace-grid'), searchInput = document.getElementById('search-input'), categoryFilter = document.getElementById('category-filter');
+        
+        async function fetchListings() {
+            try {
+                const snapshot = await getDocs(query(collection(db, "rental_listings"), orderBy("timestamp", "desc")));
+                allListings = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })); renderListings(allListings);
+            } catch (error) { grid.innerHTML = `<div class="empty-state"><h3>Connection Error</h3><p>Could not load the marketplace.</p></div>`; }
+        }
+
+        function renderListings(items) {
+            grid.innerHTML = '';
+            if (items.length === 0) { grid.innerHTML = `<div class="empty-state"><h3>No items found</h3></div>`; return; }
+            items.forEach(item => {
+                if(item.status !== "Available") return; 
+                const card = document.createElement('div'); card.className = 'item-card';
+                card.innerHTML = `<div class="card-img-placeholder"><span class="card-badge">${item.category}</span><span>${item.itemName.charAt(0).toUpperCase()}</span></div>
+                    <div class="card-content"><div class="card-vendor">${item.vendorName}</div><h3 class="card-title">${item.itemName}</h3>
+                    <div class="card-details"><span>📍 ${item.state}</span><span>📦 ${item.quantity} available</span><span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">📝 ${item.description}</span></div>
+                    <div class="card-footer"><div class="card-price">₦${item.pricePerDay.toLocaleString()} <small>/day</small></div><a href="cordify_escrow.html" class="btn-rent">Hire via Escrow</a></div></div>`;
+                grid.appendChild(card);
+            });
+        }
+
+        function handleFilters() {
+            const term = searchInput.value.toLowerCase(), cat = categoryFilter.value;
+            renderListings(allListings.filter(i => (i.itemName.toLowerCase().includes(term) || i.vendorName.toLowerCase().includes(term)) && (cat === "All" || i.category === cat)));
+        }
+        searchInput.addEventListener('input', handleFilters); categoryFilter.addEventListener('change', handleFilters);
+        fetchListings();
+    </script>
+</body>
+</html>

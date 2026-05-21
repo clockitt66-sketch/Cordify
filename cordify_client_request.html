@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cordify — Event Planning Request</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --yellow: #FBC02D; --yellow-light: #FFF3CD; --black: #0A0A0A; --white: #FFFFFF; --grey: #f4f4f2; --text-muted: #6B7280; --border: #E5E7EB; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        body { background-color: var(--grey); display: flex; justify-content: center; align-items: start; min-height: 100vh; padding: 40px 20px; color: var(--black); }
+        h1, h2, h3 { font-family: 'Syne', sans-serif; }
+        .main-portal-container { background: var(--white); padding: 48px; border-radius: 24px; box-shadow: 0 10px 40px rgba(0,0,0,0.05); width: 100%; max-width: 550px; border: 1px solid var(--border); }
+        .portal-header { text-align: center; margin-bottom: 30px; border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+        .portal-header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-bottom: 8px; }
+        .portal-header p { color: var(--text-muted); font-size: 0.95rem; font-weight: 500; }
+        .view-section { display: none; } .view-section.active { display: block; animation: fadeIn 0.4s ease; }
+        .form-group { margin-bottom: 24px; } label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; }
+        select, input[type="text"], input[type="email"] { width: 100%; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; font-size: 1rem; outline: none; transition: all 0.2s; background: #fafafa; appearance: none; }
+        select { background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23666%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E'); background-repeat: no-repeat; background-position: right 15px top 50%; background-size: 12px auto; }
+        select:focus, input:focus { border-color: var(--yellow); background: var(--white); box-shadow: 0 0 0 4px rgba(251, 192, 45, 0.15); }
+        .submit-btn { width: 100%; padding: 16px; border-radius: 50px; border: none; background: var(--yellow); color: var(--black); font-weight: 700; font-size: 1.05rem; cursor: pointer; transition: all 0.2s; margin-top: 10px; }
+        .submit-btn:hover { background: #fca710; transform: translateY(-2px); box-shadow: 0 8px 20px rgba(251, 192, 45, 0.3); }
+        .submit-btn.btn-secondary { background: #fafafa; border: 1px solid var(--border); box-shadow: none; margin-top: 12px; }
+        .submit-btn.btn-secondary:hover { background: #f4f4f2; transform: translateY(-2px); }
+        .services-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        .service-card { display: flex; align-items: center; justify-content: space-between; padding: 16px; border: 1px solid var(--border); border-radius: 12px; cursor: pointer; transition: all 0.2s; background: #fafafa; font-weight: 500; font-size: 0.9rem; }
+        .service-card input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--yellow); pointer-events: none; }
+        .service-card.selected { border-color: var(--yellow); background: var(--yellow-light); color: var(--black); box-shadow: 0 4px 12px rgba(251, 192, 45, 0.1); }
+        .success-box { text-align: center; padding: 20px; }
+        .success-box svg { width: 80px; height: 80px; fill: var(--yellow); margin-bottom: 24px; animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scaleIn { from { transform: scale(0); } to { transform: scale(1); } }
+        @media (max-width: 600px) { body { padding: 20px 10px; } .main-portal-container { padding: 30px 20px; } .services-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="main-portal-container">
+        <div id="step-1" class="view-section active">
+            <div class="portal-header"><h1>Cordify</h1><p>Find the Best Professionals for Your Event</p></div>
+            <form id="client-form-step1">
+                <div class="form-group"><label>Full Name</label><input type="text" id="client-name" required></div>
+                <div class="form-group"><label>Email Address</label><input type="email" id="client-email" required></div>
+                <div class="form-group"><label>Event Type</label>
+                    <select id="event-type" required>
+                        <option value="" disabled selected>Select Event...</option>
+                        <option value="Wedding">Wedding</option>
+                        <option value="Birthday Party">Birthday Party</option>
+                        <option value="Corporate Event">Corporate Event</option>
+                        <option value="Religious Gathering">Religious Gathering</option>
+                        <option value="Funeral/Burial">Funeral/Burial</option>
+                        <option value="Graduation">Graduation</option>
+                        <option value="Engagement">Engagement</option>
+                        <option value="Concert">Concert</option>
+                        <option value="Conference">Conference</option>
+                        <option value="Seminar">Seminar</option>
+                        <option value="Workshop">Workshop</option>
+                        <option value="Trade Show">Trade Show</option>
+                        <option value="Product Launch">Product Launch</option>
+                        <option value="Award Ceremony">Award Ceremony</option>
+                        <option value="Charity/Gala">Charity/Gala</option>
+                        <option value="Private Party">Private Party</option>
+                        <option value="Family Reunion">Family Reunion</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Estimated Budget</label>
+                    <select id="event-budget" required>
+                        <option value="" disabled selected>Select Budget Range...</option>
+                        <option value="100000-500000">₦100,000 - ₦500,000 (100k - 500k)</option>
+                        <option value="500000-2000000">₦500,000 - ₦2,000,000 (500k - 2M)</option>
+                        <option value="2000000-5000000">₦2,000,000 - ₦5,000,000 (2M - 5M)</option>
+                        <option value="5000000-10000000">₦5,000,000 - ₦10,000,000 (5M - 10M)</option>
+                        <option value="10000000">₦10,000,000+ (10M and above)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>State</label><select id="event-state" required><option value="" disabled selected>Select State...</option></select></div>
+                <div class="form-group"><label>City / LGA</label><input type="text" id="event-city" placeholder="Enter city or LGA name" required></div>
+                <button type="submit" class="submit-btn">Find Providers</button>
+            </form>
+        </div>
+        <div id="step-2" class="view-section">
+            <div class="portal-header" style="margin-bottom: 20px; border:none; padding:0;">
+                <h2>Recommended Services</h2><p style="margin-top:8px;">Tick the services you need for your event.</p>
+            </div>
+            <form id="client-form-step2">
+                <div class="services-grid" id="services-container"></div>
+                <button type="submit" class="submit-btn" id="final-submit-btn" style="margin-top: 32px;">Submit Request</button>
+                <button type="button" class="submit-btn btn-secondary" onclick="goBack()">Go Back</button>
+            </form>
+        </div>
+        <div id="step-3" class="view-section success-box">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <h1 style="margin-bottom: 16px;">Request Received!</h1>
+            <p style="color: var(--text-muted); line-height: 1.6; font-size: 1.05rem;">Thank you for choosing Cordify. You will receive an email shortly giving you access to vetted service providers tailored to your budget.</p>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+        const nigerianStates = ["Abia", "Adamawa", "Akwa Ibom", "Anambra", "Bauchi", "Bayelsa", "Benue", "Borno", "Cross River", "Delta", "Ebonyi", "Edo", "Ekiti", "Enugu", "FCT", "Gombe", "Imo", "Jigawa", "Kaduna", "Kano", "Katsina", "Kebbi", "Kogi", "Kwara", "Lagos", "Nasarawa", "Niger", "Ogun", "Ondo", "Osun", "Oyo", "Plateau", "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara"];
+        const serviceMaps = { "Default": ["Venue Space", "Caterer", "Decorator", "DJ", "MC", "Photographer"] };
+        const stateSelect = document.getElementById('event-state'), cityInput = document.getElementById('event-city');
+        nigerianStates.sort().forEach(state => { stateSelect.add(new Option(state, state)); });
+        stateSelect.addEventListener('change', function() {
+            cityInput.disabled = !this.value;
+            if(!this.value) cityInput.value = '';
+        });
+        let clientData = {};
+        document.getElementById('client-form-step1').addEventListener('submit', (e) => {
+            e.preventDefault();
+            clientData = { name: document.getElementById('client-name').value.trim(), email: document.getElementById('client-email').value.trim(), eventType: document.getElementById('event-type').value, budget: document.getElementById('event-budget').value, state: stateSelect.value, city: cityInput.value.trim() };
+            const servicesContainer = document.getElementById('services-container'); servicesContainer.innerHTML = '';
+            let recommendations = serviceMaps["Default"];
+            recommendations.forEach(service => {
+                const card = document.createElement('label'); card.className = 'service-card selected'; card.innerHTML = `${service} <input type="checkbox" value="${service}" checked>`;
+                card.addEventListener('click', function() { const cb = this.querySelector('input'); cb.checked = !cb.checked; this.classList.toggle('selected', cb.checked); });
+                servicesContainer.appendChild(card);
+            });
+            document.getElementById('step-1').classList.remove('active'); document.getElementById('step-2').classList.add('active'); window.scrollTo(0,0);
+        });
+        window.goBack = function() { document.getElementById('step-2').classList.remove('active'); document.getElementById('step-1').classList.add('active'); };
+        const firebaseConfig = { apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", authDomain: "cordi-a780d.firebaseapp.com", projectId: "cordi-a780d", storageBucket: "cordi-a780d.firebasestorage.app", messagingSenderId: "319353200994", appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" };
+        const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+        document.getElementById('client-form-step2').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('final-submit-btn'); btn.textContent = "Processing..."; btn.disabled = true;
+            const tickedServices = []; document.querySelectorAll('#services-container .service-card.selected input').forEach(cb => { tickedServices.push(cb.value); });
+            clientData.requestedServices = tickedServices; clientData.timestamp = serverTimestamp();
+            try { await addDoc(collection(db, "client_requests"), clientData); document.getElementById('step-2').classList.remove('active'); document.getElementById('step-3').classList.add('active'); window.scrollTo(0,0); } 
+            catch (error) { console.error(error); alert("Network error: Please try again."); btn.textContent = "Submit Request"; btn.disabled = false; }
+        });
+    </script>
+</body>
+</html>

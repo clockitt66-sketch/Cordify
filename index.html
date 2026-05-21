@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cordify — The Ultimate Event Network</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ── VARIABLES ── */
+        :root { 
+            --yellow: #FBC02D; 
+            --yellow-light: #FFF3CD; 
+            --black: #0A0A0A; 
+            --white: #FFFFFF; 
+            --grey: #f4f4f2; 
+            --text-muted: #6B7280; 
+            --border: #E5E7EB; 
+        }
+
+        /* ── GLOBAL RESET ── */
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        } 
+        
+        html { 
+            scroll-behavior: smooth; 
+        }
+        
+        body { 
+            font-family: 'DM Sans', sans-serif; 
+            background: var(--white); 
+            color: var(--black); 
+            overflow-x: hidden; 
+        }
+
+        /* ── NAVIGATION ── */
+        nav { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            z-index: 200; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between; 
+            padding: 18px 5%; 
+            transition: background 0.4s ease, box-shadow 0.4s ease; 
+        }
+        
+        nav.scrolled { 
+            background: rgba(10, 10, 10, 0.95); 
+            backdrop-filter: blur(12px); 
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08); 
+        }
+        
+        .logo { 
+            display: flex; 
+            align-items: center; 
+            text-decoration: none; 
+        }
+        
+        .logo img { 
+            height: 36px; 
+            width: auto; 
+            object-fit: contain; 
+        }
+        
+        .nav-links { 
+            display: flex; 
+            gap: 8px; 
+            align-items: center; 
+        }
+        
+        .nav-links a { 
+            color: rgba(255, 255, 255, 0.8); 
+            text-decoration: none; 
+            padding: 8px 16px; 
+            border-radius: 50px; 
+            font-size: 0.9rem; 
+            font-weight: 500; 
+            transition: all 0.2s ease; 
+        }
+        
+        .nav-links a:hover { 
+            color: white; 
+            background: rgba(255, 255, 255, 0.1); 
+        }
+        
+        .nav-links a.cta { 
+            background: var(--yellow); 
+            color: var(--black); 
+            font-weight: 700; 
+        }
+        
+        .nav-links a.cta:hover { 
+            background: #fca710; 
+            transform: none; 
+        }
+        
+        .nav-toggle { 
+            display: none; 
+            flex-direction: column; 
+            gap: 5px; 
+            cursor: pointer; 
+            padding: 5px; 
+        }
+        
+        .nav-toggle span { 
+            display: block; 
+            width: 24px; 
+            height: 2px; 
+            background: white; 
+            transition: 0.3s; 
+            border-radius: 2px; 
+        }
+
+        /* ── HERO SECTION ── */
+        .hero { 
+            position: relative; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            text-align: center; 
+            color: white; 
+            overflow: hidden; 
+            background: var(--black); 
+        }
+        
+        .hero-video { 
+            position: absolute; 
+            inset: 0; 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            opacity: 0.4; 
+        }
+        
+        .hero-overlay { 
+            position: absolute; 
+            inset: 0; 
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.7) 60%, rgba(0, 0, 0, 0.95) 100%); 
+        }
+        
+        .hero-content { 
+            position: relative; 
+            z-index: 2; 
+            max-width: 860px; 
+            padding: 0 24px; 
+            animation: heroIn 1s ease both; 
+        }
+        
+        @keyframes heroIn { 
+            from { opacity: 0; transform: translateY(30px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .hero-badge { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            background: rgba(251, 192, 45, 0.15); 
+            border: 1px solid rgba(251, 192, 45, 0.3); 
+            color: var(--yellow); 
+            padding: 8px 18px; 
+            border-radius: 50px; 
+            font-size: 0.82rem; 
+            font-weight: 600; 
+            letter-spacing: 0.5px; 
+            text-transform: uppercase; 
+            margin-bottom: 28px; 
+        }
+        
+        .hero-badge::before { 
+            content: ''; 
+            width: 6px; 
+            height: 6px; 
+            background: var(--yellow); 
+            border-radius: 50%; 
+            animation: pulse 2s infinite; 
+        }
+        
+        @keyframes pulse { 
+            0%, 100% { opacity: 1; transform: scale(1); } 
+            50% { opacity: 0.5; transform: scale(1.5); } 
+        }
+        
+        .hero h1 { 
+            font-family: 'Syne', sans-serif; 
+            font-size: clamp(3rem, 8vw, 5.5rem); 
+            font-weight: 800; 
+            line-height: 1.0; 
+            letter-spacing: -2px; 
+            margin-bottom: 24px; 
+        }
+        
+        .hero h1 em { 
+            color: var(--yellow); 
+            font-style: normal; 
+        }
+        
+        .hero-sub { 
+            font-size: clamp(1rem, 2.5vw, 1.2rem); 
+            opacity: 0.75; 
+            max-width: 580px; 
+            margin: 0 auto 44px; 
+            line-height: 1.7; 
+            font-weight: 300; 
+        }
+        
+        .hero-ctas { 
+            display: flex; 
+            gap: 14px; 
+            justify-content: center; 
+            flex-wrap: wrap; 
+        }
+        
+        .btn { 
+            padding: 16px 32px; 
+            border-radius: 50px; 
+            font-weight: 600; 
+            font-size: 1rem; 
+            text-decoration: none; 
+            transition: all 0.25s ease; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            cursor: pointer; 
+            border: none; 
+        }
+        
+        .btn-primary { 
+            background: var(--yellow); 
+            color: var(--black); 
+            box-shadow: 0 0 0 0 rgba(251, 192, 45, 0.4); 
+        }
+        
+        .btn-primary:hover { 
+            background: #fca710; 
+            box-shadow: 0 0 0 12px rgba(251, 192, 45, 0); 
+            transform: translateY(-2px); 
+        }
+        
+        .btn-ghost { 
+            background: rgba(255, 255, 255, 0.1); 
+            color: white; 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            backdrop-filter: blur(8px); 
+        }
+        
+        .btn-ghost:hover { 
+            background: rgba(255, 255, 255, 0.18); 
+            transform: translateY(-2px); 
+        }
+        
+        .hero-stats { 
+            position: relative; 
+            z-index: 2; 
+            display: flex; 
+            gap: 48px; 
+            margin-top: 64px; 
+            animation: heroIn 1s 0.3s ease both; 
+        }
+        
+        .stat { 
+            text-align: center; 
+        } 
+        
+        .stat-num { 
+            font-family: 'Syne', sans-serif; 
+            font-size: 2rem; 
+            font-weight: 800; 
+            color: var(--yellow); 
+            display: block; 
+        } 
+        
+        .stat-label { 
+            font-size: 0.8rem; 
+            opacity: 0.5; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            margin-top: 4px; 
+        }
+        
+        .hero-scroll { 
+            position: absolute; 
+            bottom: 32px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            z-index: 2; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            gap: 8px; 
+            opacity: 0.4; 
+            animation: bounce 2s infinite; 
+        }
+        
+        .hero-scroll span { 
+            font-size: 0.7rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: white; 
+        }
+        
+        .hero-scroll .arrow { 
+            width: 20px; 
+            height: 20px; 
+            border-right: 2px solid white; 
+            border-bottom: 2px solid white; 
+            transform: rotate(45deg); 
+        }
+        
+        @keyframes bounce { 
+            0%, 100% { transform: translateX(-50%) translateY(0); } 
+            50% { transform: translateX(-50%) translateY(6px); } 
+        }
+
+        /* ── TRUST BAR ── */
+        .trust-bar { 
+            background: var(--yellow); 
+            padding: 16px 5%; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 40px; 
+            flex-wrap: wrap; 
+        }
+        
+        .trust-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            font-weight: 600; 
+            font-size: 0.88rem; 
+            color: var(--black); 
+        }
+        
+        .trust-icon { 
+            font-size: 1.1rem; 
+        }
+
+        /* ── SECTION COMMON ── */
+        section { 
+            padding: 100px 5%; 
+        }
+        
+        .section-label { 
+            font-size: 0.75rem; 
+            font-weight: 700; 
+            letter-spacing: 2px; 
+            text-transform: uppercase; 
+            color: var(--yellow); 
+            margin-bottom: 14px; 
+        }
+        
+        .section-title { 
+            font-family: 'Syne', sans-serif; 
+            font-size: clamp(2rem, 5vw, 3rem); 
+            font-weight: 800; 
+            letter-spacing: -1px; 
+            line-height: 1.1; 
+            margin-bottom: 20px; 
+        }
+        
+        .section-sub { 
+            color: var(--text-muted); 
+            font-size: 1.05rem; 
+            line-height: 1.7; 
+            max-width: 540px; 
+        }
+
+        /* ── PATHS (SERVICES) ── */
+        .paths { 
+            background: var(--grey); 
+        } 
+        
+        .paths-inner { 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        } 
+        
+        .paths-header { 
+            text-align: center; 
+            margin-bottom: 60px; 
+        } 
+        
+        .paths-header .section-sub { 
+            margin: 0 auto; 
+        }
+        
+        .paths-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 24px; 
+        }
+        
+        .path-card { 
+            background: white; 
+            border-radius: 24px; 
+            overflow: hidden; 
+            border: 1px solid var(--border); 
+            transition: all 0.3s ease; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .path-card:hover { 
+            transform: translateY(-6px); 
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.1); 
+            border-color: var(--yellow); 
+        }
+        
+        .path-card.featured { 
+            border-color: var(--yellow); 
+            box-shadow: 0 8px 30px rgba(251, 192, 45, 0.15); 
+        }
+        
+        .card-image { 
+            position: relative; 
+            height: 200px; 
+            overflow: hidden; 
+        }
+        
+        .card-image img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            transition: transform 0.5s ease; 
+        }
+        
+        .path-card:hover .card-image img { 
+            transform: scale(1.05); 
+        }
+        
+        .card-tag { 
+            position: absolute; 
+            top: 16px; 
+            left: 16px; 
+            background: var(--yellow); 
+            color: var(--black); 
+            font-size: 0.75rem; 
+            font-weight: 700; 
+            padding: 5px 12px; 
+            border-radius: 50px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+        }
+        
+        .card-body { 
+            padding: 28px; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .card-body h3 { 
+            font-family: 'Syne', sans-serif; 
+            font-size: 1.4rem; 
+            font-weight: 800; 
+            margin-bottom: 12px; 
+            letter-spacing: -0.5px; 
+        }
+        
+        .card-body p { 
+            color: var(--text-muted); 
+            line-height: 1.65; 
+            font-size: 0.95rem; 
+            flex: 1; 
+            margin-bottom: 24px; 
+        }
+        
+        .card-link { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            font-weight: 700; 
+            color: var(--black); 
+            text-decoration: none; 
+            font-size: 0.95rem; 
+            border-bottom: 2px solid var(--yellow); 
+            padding-bottom: 3px; 
+            transition: gap 0.2s ease, color 0.2s ease; 
+        }
+        
+        .card-link:hover { 
+            gap: 14px; 
+            color: var(--yellow); 
+        }
+
+        /* ── HOW IT WORKS ── */
+        .how { 
+            background: var(--black); 
+            color: white; 
+        }
+        
+        .how-inner { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 80px; 
+            align-items: center; 
+        }
+        
+        .how-steps { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 0; 
+        }
+        
+        .step { 
+            display: flex; 
+            gap: 20px; 
+            padding: 28px 0; 
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08); 
+            cursor: pointer; 
+            transition: 0.2s ease; 
+        }
+        
+        .step:last-child { 
+            border-bottom: none; 
+        }
+        
+        .step:hover .step-num { 
+            background: var(--yellow); 
+            color: var(--black); 
+        }
+        
+        .step-num { 
+            width: 40px; 
+            height: 40px; 
+            min-width: 40px; 
+            border-radius: 50%; 
+            border: 1px solid rgba(255, 255, 255, 0.2); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            font-family: 'Syne', sans-serif; 
+            font-weight: 800; 
+            font-size: 0.85rem; 
+            transition: 0.3s ease; 
+            color: var(--yellow); 
+        }
+        
+        .step-text h4 { 
+            font-weight: 700; 
+            margin-bottom: 6px; 
+            font-size: 1rem; 
+        } 
+        
+        .step-text p { 
+            color: rgba(255, 255, 255, 0.5); 
+            font-size: 0.9rem; 
+            line-height: 1.6; 
+        }
+        
+        .how-visual { 
+            background: rgba(251, 192, 45, 0.05); 
+            border: 1px solid rgba(251, 192, 45, 0.15); 
+            border-radius: 24px; 
+            padding: 40px; 
+            text-align: center; 
+        }
+        
+        .how-visual .big-icon { 
+            font-size: 5rem; 
+            margin-bottom: 20px; 
+        }
+        
+        .how-visual h3 { 
+            font-family: 'Syne', sans-serif; 
+            font-size: 1.5rem; 
+            font-weight: 800; 
+            margin-bottom: 12px; 
+            color: var(--yellow); 
+        }
+        
+        .how-visual p { 
+            color: rgba(255, 255, 255, 0.5); 
+            font-size: 0.9rem; 
+            line-height: 1.65; 
+        }
+
+        /* ── ESCROW CALLOUT ── */
+        .escrow-callout { 
+            background: var(--yellow); 
+            padding: 80px 5%; 
+            text-align: center; 
+        }
+        
+        .escrow-callout .section-label { 
+            color: rgba(0, 0, 0, 0.5); 
+        } 
+        
+        .escrow-callout .section-title { 
+            color: var(--black); 
+            margin: 0 auto 20px; 
+            max-width: 700px; 
+        } 
+        
+        .escrow-callout .section-sub { 
+            color: rgba(0, 0, 0, 0.65); 
+            margin: 0 auto 40px; 
+        }
+        
+        .escrow-features { 
+            display: flex; 
+            justify-content: center; 
+            gap: 40px; 
+            flex-wrap: wrap; 
+            margin-bottom: 44px; 
+        }
+        
+        .escrow-feature { 
+            text-align: center; 
+        } 
+        
+        .escrow-feature .ef-icon { 
+            font-size: 1.8rem; 
+            display: block; 
+            margin-bottom: 8px; 
+        }
+        
+        .escrow-feature span { 
+            font-weight: 700; 
+            font-size: 0.9rem; 
+            color: var(--black); 
+        } 
+        
+        .escrow-feature small { 
+            display: block; 
+            color: rgba(0, 0, 0, 0.55); 
+            font-size: 0.8rem; 
+            margin-top: 3px; 
+        }
+        
+        .btn-dark { 
+            background: var(--black); 
+            color: white; 
+        } 
+        
+        .btn-dark:hover { 
+            background: #222; 
+            transform: translateY(-2px); 
+        }
+        
+        /* ── FOOTER & SOCIALS ── */
+        footer { 
+            background: #050505; 
+            color: white; 
+            padding: 60px 5% 40px; 
+        }
+        
+        .footer-inner { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+        }
+        
+        .footer-top { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start; 
+            margin-bottom: 48px; 
+            flex-wrap: wrap; 
+            gap: 32px; 
+        }
+        
+        .footer-brand .logo { 
+            margin-bottom: 16px; 
+            display: inline-block;
+        } 
+        
+        .footer-brand .logo img { 
+            height: 44px; 
+        }
+        
+        .footer-brand p { 
+            color: rgba(255, 255, 255, 0.4); 
+            font-size: 0.88rem; 
+            max-width: 250px; 
+            line-height: 1.6; 
+        }
+        
+        .social-links { 
+            display: flex; 
+            gap: 12px; 
+            margin-top: 24px; 
+        }
+        
+        .social-link { 
+            color: rgba(255, 255, 255, 0.6); 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            width: 40px; 
+            height: 40px; 
+            border-radius: 50%; 
+            background: rgba(255, 255, 255, 0.05); 
+            transition: all 0.2s ease; 
+            border: 1px solid rgba(255, 255, 255, 0.05); 
+        }
+        
+        .social-link:hover { 
+            color: var(--black); 
+            background: var(--yellow); 
+            border-color: var(--yellow); 
+            transform: translateY(-3px); 
+        }
+        
+        .footer-links h4 { 
+            font-weight: 700; 
+            font-size: 0.8rem; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            color: rgba(255, 255, 255, 0.3); 
+            margin-bottom: 16px; 
+        }
+        
+        .footer-links a { 
+            display: block; 
+            color: rgba(255, 255, 255, 0.6); 
+            text-decoration: none; 
+            font-size: 0.9rem; 
+            margin-bottom: 10px; 
+            transition: color 0.2s ease; 
+        }
+        
+        .footer-links a:hover { 
+            color: var(--yellow); 
+        }
+        
+        .footer-bottom { 
+            border-top: 1px solid rgba(255, 255, 255, 0.07); 
+            padding-top: 24px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            gap: 12px; 
+        }
+        
+        .footer-bottom p { 
+            color: rgba(255, 255, 255, 0.3); 
+            font-size: 0.82rem; 
+        } 
+        
+        .footer-bottom a { 
+            color: rgba(255, 255, 255, 0.4); 
+            text-decoration: none; 
+            font-size: 0.82rem; 
+            transition: color 0.2s ease; 
+        } 
+        
+        .footer-bottom a:hover { 
+            color: var(--yellow); 
+        }
+
+        /* ── EVENTS SECTION ── */
+        .events { 
+            background: var(--white); 
+            padding: 80px 5%; 
+            text-align: center; 
+        }
+        
+        .events .section-label { 
+            color: var(--text-muted); 
+        }
+        
+        .events-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); 
+            gap: 28px; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        
+        .event-card { 
+            background: var(--grey); 
+            border: 1px solid var(--border); 
+            border-radius: 16px; 
+            overflow: hidden; 
+            transition: all 0.3s ease; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .event-card:hover { 
+            transform: translateY(-8px); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1); 
+            border-color: var(--yellow); 
+        }
+        
+        .event-header { 
+            background: linear-gradient(135deg, rgba(251, 192, 45, 0.1), rgba(10, 10, 10, 0.05)); 
+            padding: 24px; 
+            border-bottom: 1px solid var(--border); 
+        }
+        
+        .event-date-badge { 
+            display: inline-block; 
+            background: var(--yellow); 
+            color: var(--black); 
+            padding: 8px 16px; 
+            border-radius: 50px; 
+            font-weight: 700; 
+            font-size: 0.85rem; 
+            margin-bottom: 12px; 
+        }
+        
+        .event-card h3 { 
+            font-family: 'Syne', sans-serif; 
+            font-size: 1.3rem; 
+            margin-bottom: 8px; 
+            font-weight: 700; 
+        }
+        
+        .event-card p { 
+            color: var(--text-muted); 
+            font-size: 0.9rem; 
+            line-height: 1.6; 
+            margin-bottom: 12px; 
+        }
+        
+        .event-body { 
+            padding: 24px; 
+            flex-grow: 1; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        .event-details { 
+            text-align: left; 
+            margin-bottom: 20px; 
+            flex-grow: 1; 
+        }
+        
+        .event-detail-item { 
+            display: flex; 
+            align-items: flex-start; 
+            gap: 12px; 
+            margin-bottom: 12px; 
+            font-size: 0.9rem; 
+        }
+        
+        .event-detail-item strong { 
+            color: var(--yellow); 
+            min-width: 70px; 
+        }
+        
+        .event-cta { 
+            background: var(--yellow); 
+            color: var(--black); 
+            padding: 14px 24px; 
+            border-radius: 50px; 
+            text-decoration: none; 
+            font-weight: 700; 
+            transition: all 0.2s ease; 
+            border: none; 
+            cursor: pointer; 
+            font-size: 0.95rem; 
+            align-self: center; 
+            width: 100%; 
+        }
+        
+        .event-cta:hover { 
+            background: #fca710; 
+            transform: translateY(-2px); 
+        }
+        
+        .no-events-message { 
+            text-align: center; 
+            padding: 60px 20px; 
+            color: var(--text-muted); 
+        }
+        
+        .no-events-message p { 
+            font-size: 1.1rem; 
+        }
+
+        /* ── MOBILE RESPONSIVENESS ── */
+        @media (max-width: 768px) {
+            section { 
+                padding: 70px 5%; 
+            }
+            
+            .nav-links { 
+                display: none; 
+                position: fixed; 
+                inset: 0; 
+                background: rgba(10, 10, 10, 0.97); 
+                flex-direction: column; 
+                align-items: center; 
+                justify-content: center; 
+                gap: 20px; 
+                z-index: 100; 
+            }
+            
+            .nav-links.open { 
+                display: flex; 
+            } 
+            
+            .nav-links a { 
+                font-size: 1.3rem; 
+                padding: 12px 30px; 
+            } 
+            
+            .nav-toggle { 
+                display: flex; 
+                z-index: 201; 
+            }
+            
+            .hero-stats { 
+                gap: 24px; 
+            } 
+            
+            .how-inner { 
+                grid-template-columns: 1fr; 
+                gap: 48px; 
+            } 
+            
+            .how-visual { 
+                display: none; 
+            } 
+            
+            .trust-bar { 
+                gap: 20px; 
+            } 
+            
+            .escrow-features { 
+                gap: 24px; 
+            } 
+            
+            .footer-top { 
+                flex-direction: column; 
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <nav id="main-nav">
+        <a href="index.html" class="logo">
+            <img src="logo.png" alt="Cordify">
+        </a>
+        
+       <div class="nav-links" id="nav-links">
+            <a href="cordify_directory.html">Find Vendors</a>
+            <a href="cordify_event_creation.html" id="nav-create-event" style="display: none;">Create Event</a>
+            <a href="cordify_my_events.html" id="nav-my-events" style="display: none;">My Events</a>
+            <a href="cordify_client_request.html">Plan Event</a>
+            <a href="cordify_rental_marketplace.html">Rent Equipment</a>
+            <a href="cordify_escrow.html">Escrow</a>
+            <a href="cordify_auth.html" class="cta" id="nav-login-signup">Login / Sign Up</a>
+            <a href="#" id="nav-logout" onclick="logout()" style="display: none;">Logout</a>
+        </div>
+        
+        <div class="nav-toggle" id="nav-toggle" onclick="toggleNav()">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <video autoplay loop muted playsinline class="hero-video">
+            <source src="bg.mp4" type="video/mp4">
+        </video>
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <div class="hero-badge">Nigeria's #1 Event Network</div>
+            <h1>Where <em>Events</em><br>Come Alive</h1>
+            <p class="hero-sub">Connecting elite event professionals with clients across Nigeria. Book vetted vendors, secure payments with escrow, and create unforgettable experiences.</p>
+            <div class="hero-ctas">
+                <a href="cordify_client_request.html" class="btn btn-primary">
+                    Find Professionals 
+                    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                    </svg>
+                </a>
+                <a href="cordify_rental_marketplace.html" class="btn btn-ghost">Browse Rentals</a>
+            </div>
+        </div>
+        <div class="hero-stats">
+            <div class="stat">
+                <span class="stat-num">500+</span>
+                <span class="stat-label">Verified Vendors</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">40+</span>
+                <span class="stat-label">Events Processed</span>
+            </div>
+            <div class="stat">
+                <span class="stat-num">6</span> 
+                <span class="stat-label">States Covered</span>
+            </div>
+        </div>
+        <div class="hero-scroll">
+            <span>Scroll</span>
+            <div class="arrow"></div>
+        </div>
+    </section>
+
+    <div class="trust-bar">
+        <div class="trust-item"><span class="trust-icon">🔒</span> Secure Escrow Payments</div>
+        <div class="trust-item"><span class="trust-icon">✅</span> Vetted Professionals Only</div>
+        <div class="trust-item"><span class="trust-icon">⚡</span> Instant Vendor Matching</div>
+        <div class="trust-item"><span class="trust-icon">🤝</span> 50/30/20 Milestone Protection</div>
+    </div>
+
+    <section class="paths" id="services">
+        <div class="paths-inner">
+            <div class="paths-header">
+                <div class="section-label">What We Offer</div>
+                <h2 class="section-title">Choose Your Path</h2>
+                <p class="section-sub">Whether you're planning a ceremony, renting gear, or building a career in events, Cordify has the tools for you.</p>
+            </div>
+            <div class="paths-grid">
+                
+                <div class="path-card featured">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?q=80&w=800&auto=format&fit=crop" alt="Event Planning">
+                        <span class="card-tag">For Clients</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>Plan Your Next Event</h3>
+                        <p>Tell us your vision, budget, and location. We'll match you with vetted caterers, DJs, photographers, MCs, and more — all in one place.</p>
+                        <a href="cordify_client_request.html" class="card-link">Start Planning →</a>
+                    </div>
+                </div>
+                
+                <div class="path-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1511556532299-8f662fc26c06?q=80&w=800&auto=format&fit=crop" alt="Event Professional">
+                        <span class="card-tag">For Service Vendors</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>Grow Your Event Business</h3>
+                        <p>Join Nigeria's fastest-growing event network. Get discovered by clients actively booking events in your city and state.</p>
+                        <a href="cordify_auth.html?signup=sp" class="card-link">Register Now →</a>
+                    </div>
+                </div>
+                
+                <div class="path-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1505373877841-8d25f7d46678?q=80&w=800&auto=format&fit=crop" alt="Equipment Rentals">
+                        <span class="card-tag">For Rental Vendors</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>List Your Equipment</h3>
+                        <p>Own canopies, chairs, lighting, or sound systems? List your event equipment on the Cordify Marketplace and reach planners instantly.</p>
+                        <a href="cordify_rental_listing.html" class="card-link">List Items for Rent →</a>
+                    </div>
+                </div>
+                
+                <div class="path-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1554224155-6726b3ff858f?q=80&w=800&auto=format&fit=crop" alt="Secure Escrow">
+                        <span class="card-tag">Payment Protection</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>Secure Payment Escrow</h3>
+                        <p>Clients lock in funds, vendors get guaranteed milestone payouts. No more chasing payments or defaulting clients.</p>
+                        <a href="cordify_escrow.html" class="card-link">Create Escrow →</a>
+                    </div>
+                </div>
+                
+                <div class="path-card">
+                    <div class="card-image">
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?q=80&w=800&auto=format&fit=crop" alt="Staff Payouts">
+                        <span class="card-tag">For Event Staff</span>
+                    </div>
+                    <div class="card-body">
+                        <h3>Contract Staff Payouts</h3>
+                        <p>Worked at a Cordify-managed event? Submit your session details and bank info for fast, secure payout within 24 hours.</p>
+                        <a href="cordify_payout_search.html" class="card-link">Claim Payout →</a>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+
+    <section class="how">
+        <div class="how-inner">
+            <div>
+                <div class="section-label" style="color: var(--yellow);">Simple Process</div>
+                <h2 class="section-title" style="color: white; margin-bottom: 40px;">Book with confidence<br>in 3 steps</h2>
+                <div class="how-steps">
+                    <div class="step">
+                        <div class="step-num">01</div>
+                        <div class="step-text">
+                            <h4>Submit Your Request</h4>
+                            <p>Tell us about your event — date, location, type of service needed, and your budget range.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">02</div>
+                        <div class="step-text">
+                            <h4>Get Matched Instantly</h4>
+                            <p>We surface the best-fit verified vendors from our network, complete with reviews and portfolios.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">03</div>
+                        <div class="step-text">
+                            <h4>Pay Safely via Escrow</h4>
+                            <p>Lock in your payment through Cordify's trust account. Funds are released in milestones so both sides are always protected.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="how-visual">
+                <div class="big-icon">🔐</div>
+                <h3>Your Money is Safe</h3>
+                <p>Cordify holds all funds in a trust account and releases them in three protected milestones — 50% on mobilization, 30% on arrival, and 20% on completion.</p>
+                <br>
+                <a href="cordify_escrow.html" class="btn btn-primary" style="margin-top: 10px; display: inline-flex;">Create Escrow Now →</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="escrow-callout">
+        <div class="section-label">Payment Protection</div>
+        <h2 class="section-title">Stop worrying about payment disputes</h2>
+        <p class="section-sub">Cordify Escrow gives both clients and vendors a fair, structured payment system — built on trust.</p>
+        <div class="escrow-features">
+            <div class="escrow-feature">
+                <span class="ef-icon">💰</span>
+                <span>50% Mobilization</span>
+                <small>Paid when funds are locked</small>
+            </div>
+            <div class="escrow-feature">
+                <span class="ef-icon">🚗</span>
+                <span>30% On Arrival</span>
+                <small>Released at the event</small>
+            </div>
+            <div class="escrow-feature">
+                <span class="ef-icon">✅</span>
+                <span>20% On Completion</span>
+                <small>Final milestone payout</small>
+            </div>
+        </div>
+        <a href="cordify_escrow.html" class="btn btn-dark">Create a Secure Escrow</a>
+    </section>
+
+    <!-- Events Happening Around You Section -->
+    <section class="events">
+        <div class="section-label">Discover</div>
+        <h2 class="section-title">Events Happening Around You</h2>
+        <p class="section-sub">Find exciting events in your area and discover amazing service providers.</p>
+        <div class="events-grid" id="events-grid">
+            <div class="no-events-message">
+                <p>Loading events...</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-top">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo">
+                        <img src="logo.png" alt="Cordify">
+                    </a>
+                    <p style="margin-top: 12px;">Nigeria's premier event management and payment protection network.</p>
+                    
+                    <div class="social-links">
+                        <a href="https://x.com/Cordifyofficial" class="social-link" title="X (Twitter)" target="_blank" rel="noopener noreferrer">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                            </svg>
+                        </a>
+                        <a href="https://www.tiktok.com/@cordifyofficial" class="social-link" title="TikTok" target="_blank" rel="noopener noreferrer">
+                            <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 2.22-1.15 4.39-2.92 5.76-1.76 1.38-4.14 1.83-6.28 1.25-2.14-.57-3.95-2.12-4.79-4.18-.84-2.05-.72-4.47.31-6.42 1.03-1.95 2.95-3.32 5.12-3.66 1.25-.2 2.52-.08 3.73.31V9.75c-1.28-.43-2.69-.5-4.01-.22-1.32.28-2.52 1.03-3.37 2.1-1.07 1.36-1.42 3.16-1.01 4.82.41 1.66 1.62 3.08 3.16 3.78 1.54.7 3.33.72 4.89.04 1.56-.68 2.77-1.95 3.32-3.54.55-1.58.55-3.32.55-5.02V2.11c-1.32.22-2.67.22-3.99.04-1.32-.18-2.59-.68-3.61-1.47V.02z"/>
+                            </svg>
+                        </a>
+                        <a href="https://www.instagram.com/cordifyofficial/?utm_source=qr&r=nametag" class="social-link" title="Instagram" target="_blank" rel="noopener noreferrer">
+                            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Services</h4>
+                    <a href="cordify_client_request.html">Plan an Event</a>
+                    <a href="cordify_auth.html?signup=sp">Join as Vendor</a>
+                    <a href="cordify_rental_marketplace.html">Rent Equipment</a>
+                    <a href="cordify_escrow.html">Secure Escrow</a>
+                </div>
+                
+                <div class="footer-links">
+                    <h4>Account</h4>
+                    <a href="cordify_auth.html">Login & KYC</a>
+                    <a href="cordify_auth.html">Sign Up</a>
+                    <a href="cordify_admin_v5.html">Admin</a>
+                    <a href="cordify_payout_search.html">Staff Payouts</a>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Cordify. All rights reserved.</p>
+                <a href="cordify_admin_v5.html">Authorized Admin Access →</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sticky Navigation
+        window.addEventListener('scroll', () => { 
+            document.getElementById('main-nav').classList.toggle('scrolled', window.scrollY > 40); 
+        });
+        
+        // Mobile Menu Toggle
+        function toggleNav() { 
+            document.getElementById('nav-links').classList.toggle('open'); 
+        }
+        
+        // Close Mobile Menu on Click
+        document.querySelectorAll('#nav-links a').forEach(a => { 
+            a.addEventListener('click', () => document.getElementById('nav-links').classList.remove('open')); 
+        });
+    </script>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-firestore.js";
+
+        const firebaseConfig = { 
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc", 
+            authDomain: "cordi-a780d.firebaseapp.com", 
+            projectId: "cordi-a780d", 
+            storageBucket: "cordi-a780d.firebasestorage.app", 
+            messagingSenderId: "319353200994", 
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b" 
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // Load Featured Events on Homepage
+        async function loadFeaturedEvents() {
+            try {
+                const eventsQuery = query(
+                    collection(db, "events"), 
+                    where("featured", "==", true)
+                );
+                const eventsSnap = await getDocs(eventsQuery);
+                const grid = document.getElementById('events-grid');
+                grid.innerHTML = '';
+
+                if (eventsSnap.empty) {
+                    grid.innerHTML = '<div class="no-events-message" style="grid-column: 1/-1;"><p>No events happening right now. Check back soon!</p></div>';
+                    return;
+                }
+
+                eventsSnap.forEach(doc => {
+                    const event = doc.data();
+                    const eventCard = document.createElement('div');
+                    eventCard.className = 'event-card';
+                    
+                    const eventDate = event.eventDate ? new Date(event.eventDate).toLocaleDateString('en-US', { 
+                        weekday: 'short', 
+                        month: 'short', 
+                        day: 'numeric' 
+                    }) : 'TBD';
+
+                    eventCard.innerHTML = `
+                        <div class="event-header">
+                            <div class="event-date-badge">${eventDate}</div>
+                            <h3>${event.eventName || 'Untitled Event'}</h3>
+                            <p>${event.hostName || 'Event Host'}</p>
+                        </div>
+                        <div class="event-body">
+                            <div class="event-details">
+                                <div class="event-detail-item">
+                                    <strong>📍 Location:</strong>
+                                    <span>${event.location || 'N/A'}</span>
+                                </div>
+                                <div class="event-detail-item">
+                                    <strong>🎯 Type:</strong>
+                                    <span>${event.eventType || 'N/A'}</span>
+                                </div>
+                                <div class="event-detail-item">
+                                    <strong>👥 Budget:</strong>
+                                    <span>₦${(event.budget || 0).toLocaleString()}</span>
+                                </div>
+                            </div>
+                            <a href="cordify_directory.html?search=${event.eventType}" class="event-cta">Find Vendors →</a>
+                        </div>
+                    `;
+                    grid.appendChild(eventCard);
+                });
+            } catch (err) {
+                console.error("Error loading events:", err);
+                document.getElementById('events-grid').innerHTML = '<div class="no-events-message" style="grid-column: 1/-1;"><p>Error loading events. Please try again later.</p></div>';
+            }
+        }
+
+        // Load events when page loads
+        loadFeaturedEvents();
+
+        // Authentication check for navigation
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.13.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCZo--0JqkGUG01PYlc7Ofj-y0tCEHClRc",
+            authDomain: "cordi-a780d.firebaseapp.com",
+            projectId: "cordi-a780d",
+            storageBucket: "cordi-a780d.firebasestorage.app",
+            messagingSenderId: "319353200994",
+            appId: "1:319353200994:web:8d0cd20ea3c08a9b5acc3b"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // User is logged in
+                document.getElementById('nav-login-signup').style.display = 'none';
+                document.getElementById('nav-logout').style.display = 'block';
+                document.getElementById('nav-create-event').style.display = 'block';
+                document.getElementById('nav-my-events').style.display = 'block';
+            } else {
+                // User is logged out
+                document.getElementById('nav-login-signup').style.display = 'block';
+                document.getElementById('nav-logout').style.display = 'none';
+                document.getElementById('nav-create-event').style.display = 'none';
+                document.getElementById('nav-my-events').style.display = 'none';
+            }
+        });
+
+        function logout() {
+            signOut(auth).then(() => {
+                window.location.href = 'index.html';
+            }).catch((error) => {
+                console.error("Error logging out:", error);
+            });
+        }
+    </script>
+</body>
+</html>
